@@ -159,8 +159,6 @@ input[type=range]:active::-webkit-slider-thumb{width:16px;height:16px;background
  font-size:13.5px;line-height:1.6;color:var(--txt);resize:vertical;font-family:ui-monospace,Menlo,monospace;word-break:break-all}
 .field textarea:focus{box-shadow:0 0 0 2px rgba(184,134,11,.35)}
 .field textarea::placeholder{color:var(--sub2);font-family:inherit}
-#getCode{flex:none;border:0;background:none;color:var(--gold);font-size:14.5px;font-weight:600;cursor:pointer;padding:6px 0 6px 12px;border-left:1px solid var(--line);min-height:44px}
-#getCode:disabled{color:var(--sub)}
 .err{display:none;color:var(--red);font-size:13.5px;margin:2px 0 12px}
 .err.show{display:block}
 .bigbtn{width:100%;height:54px;border:0;border-radius:15px;background:linear-gradient(150deg,#2b2b2e,#0c0c0e);color:#e8cf8a;
@@ -1365,9 +1363,6 @@ body.apple-player .bigctl .ctl.main{width:84px;height:84px}
   <div class="eyebrow" style="text-align:center;margin-bottom:10px">Reverie · 梦境</div>
   <h2>登录账号</h2>
   <div class="seg" id="qrPlats"></div>
-  <div class="seg methods" id="loginMethods">
-    <div data-method="qr" class="on">扫码登录</div><div data-method="phone">手机验证码</div><div data-method="web">网页登录</div>
-  </div>
 
   <div id="paneQr" class="qrwrap">
     <p class="qrhead" id="qrHead">使用官方 App 扫码登录</p>
@@ -1377,29 +1372,11 @@ body.apple-player .bigctl .ctl.main{width:84px;height:84px}
     <small id="qrHint">只有一台设备？截图二维码，到官方 App 的扫一扫里选择相册识别，然后回到这里即可</small>
   </div>
 
-  <div id="panePhone" class="pane" style="display:none">
-    <p class="note" id="phoneNote">用手机号验证码登录。</p>
-    <div class="field"><label>手机号</label>
-      <div class="box"><span>+86</span><input id="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入手机号" autocomplete="tel"></div></div>
-    <div class="field"><label>验证码</label>
-      <div class="box"><input id="code" type="text" inputmode="numeric" maxlength="6" placeholder="6 位验证码" autocomplete="one-time-code">
-      <button id="getCode" type="button">获取验证码</button></div></div>
-    <div class="err" id="loginErr"></div>
-    <button class="bigbtn" id="loginBtn" type="button">登录</button>
-  </div>
-
-  <div id="paneWeb" class="pane" style="display:none">
-    <p class="note" id="webNote"></p>
-    <button class="bigbtn" id="webBtn" type="button">打开官方网页登录</button>
-    <p class="note" id="webHint" style="margin-top:16px"></p>
-  </div>
-
-
   <button class="cancelbtn" id="loginCancel" type="button">取消</button>
 </div></div>
 <div id="settingsPage"><div class="ssheet" id="setSheet">
  <div class="shead"><button class="sback" id="setBack" type="button" style="display:none"></button>
- <button class="sdone" id="setDone" type="button">完成</button></div>
+</div>
  <h1 class="stitle" id="setTitle">设置</h1>
  <div id="setBody"></div>
  <div class="ssearch" id="setSearchWrap"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m20.5 20.5-4.7-4.7"/></svg><input id="setSearch" placeholder="搜索设置" enterkeyhint="search"></div>
@@ -1578,7 +1555,7 @@ function mapKugouSong(s){
     name:s.SongName||s.songname||String(s.filename||"").split(" - ").pop()||"",
     artist:s.SingerName||s.singername||s.author_name||(s.authors||[]).map(a=>a.author_name).join(" / "),
     album:s.AlbumName||s.album_name||"",cover,dur:s.Duration||s.duration||0,
-    albumAudioId:s.album_audio_id||s.AlbumAudioID||"",hash320:String(s.HQFileHash||s["320hash"]||s.hash320||"").toUpperCase(),hashSq:String(s.SQFileHash||s.sqhash||s.hashSq||"").toUpperCase(),
+    albumAudioId:s.album_audio_id||s.AlbumAudioID||"",albumId:s.AlbumID||s.album_id||"",mixsongid:s.mixsongid||s.album_audio_id||s.AlbumAudioID||"",hash320:String(s.HQFileHash||s["320hash"]||s.hash320||"").toUpperCase(),hashSq:String(s.SQFileHash||s.sqhash||s.hashSq||"").toUpperCase(),
     playable:priv===0,vip:priv>0,badge:priv>0?"VIP":"",
     note:priv>0?"酷狗 VIP 歌曲，点右边圆点去酷狗听":""}}
 async function searchKugou(q){
@@ -1631,7 +1608,7 @@ async function kgLyric(t){
 /* QQ音乐：shc 域搜索（c 域 500 已实测）+ smartbox 兜底；vkey 匿名仅少数可播，104003 标注需登录/VIP */
 const QQ_H={Referer:"https://y.qq.com/"};
 function mapQqSong(s){const vip=s.pay?.payplay===1;
-  return{platform:"qq",id:s.songmid,mediaMid:s.strMediaMid||s.media_mid||"",
+  return{platform:"qq",id:s.songmid,songId:s.songid||s.id||"",mediaMid:s.strMediaMid||s.media_mid||"",
     name:s.songname,artist:(s.singer||[]).map(a=>a.name).join(" / "),
     album:s.albumname||"",
     cover:s.albummid?"https://y.gtimg.cn/music/photo_new/T002R300x300M000"+s.albummid+".jpg":"",
@@ -1675,7 +1652,7 @@ async function qqPlayUrl(t){
   catch(e){throw new Error(bridgeLegacy
     ?"当前 App 壳版本不支持 QQ 播放请求，更新壳后再试；先点圆点去 QQ音乐听"
     :"QQ 播放接口连不上，点右边圆点去 QQ音乐听")}
-  const info=d.req_0?.data?.midurlinfo?.[0],sip=d.req_0?.data?.sip?.[0]||"";
+  const info=d.req_0?.data?.midurlinfo?.[0],sip=(d.req_0?.data?.sip?.[0]||"").replace(/^http:/,"https:");
   if(info?.result===0&&info.purl)return sip+info.purl;
   throw new Error(t.vip
     ?"QQ VIP 歌曲：扫码绑定会员账号后可播，或点圆点去 QQ音乐听"
@@ -1728,16 +1705,20 @@ async function sodaPlayUrl(t){
 async function sodaLyric(t){const d=await sodaSeo(t.id);
   const c=d.lyric?.content||"";
   return d.lyric?.type==="krc"?parseKRC(c):parseLRC(c)}
-/* 波点：原生接口需桌面协议签名（未签名 402），只接酷我系公开搜索/榜单/歌单搜索做元数据层，
-   不用权限未核实的老播放接口，不假装能播；播放/歌词/扫码明说跳原 App。 */
+/* 波点（酷我系）：原生接口需签名（402），官网新播放接口卡 Secret 签名不复刻；
+   免费歌走酷我老公开播放接口（payInfo 前置门控，非免费不请求），歌词走官网 openapi。 */
 function parseKuwo(text){
   const t=String(text).replace(/'((?:[^'\\]|\\.)*)'/g,(m,v)=>JSON.stringify(v.replace(/&nbsp;/g," ")));
   return JSON.parse(t)}
-function mapBodianSong(s){return{platform:"bodian",id:String(s.DC_TARGETID||""),
+function bodianFree(s){const f=s.payInfo?.feeType||{};
+  return String(s.PAY)==="0"&&["album","bookvip","song","vip"].every(k=>String(f[k]??"0")==="0")
+    &&String(s.cannotOnlinePlay??"0")==="0"&&String(s.listen_fragment??"0")==="0"}
+function mapBodianSong(s){const free=bodianFree(s);
+  return{platform:"bodian",id:String(s.DC_TARGETID||""),
   name:s.SONGNAME||s.NAME||"",artist:s.ARTIST||"",album:s.ALBUM||"",
   cover:/^https?:\/\//.test(s.PICPATH||"")?s.PICPATH:"",dur:+s.DURATION||0,
-  playable:false,vip:false,badge:"跳原App",
-  note:"波点原生播放需签名登录，这里只查歌；点右边圆点去波点听"}}
+  free,playable:free,vip:!free,badge:free?"免费":"跳原App",
+  note:free?"":"这首在波点是付费/会员曲，点右边圆点去波点听"}}
 async function searchBodian(q){
   const d=parseKuwo(await getText("https://search.kuwo.cn/r.s?all="+encodeURIComponent(q)
     +"&ft=music&itemset=web_2013&client=kt&pn=0&rn=30&rformat=json&encoding=utf8"));
@@ -1745,7 +1726,7 @@ async function searchBodian(q){
 async function bodianRank(){const d=await getJSON("https://kbangserver.kuwo.cn/ksong.s?from=pc&fmt=json&pn=0&rn=50&type=bang&data=content&id=93&show_copyright_off=1&pcmp4=1&isbang=1");
   return (d.musiclist||[]).map(s=>({platform:"bodian",id:String(s.id),name:s.name,
     artist:s.artist||"",album:s.album||"",cover:"",dur:0,playable:false,vip:false,
-    badge:"跳原App",note:"波点原生播放需签名登录，这里只查歌；点右边圆点去波点听"}))}
+    free:false,playable:false,vip:false,badge:"跳原App",note:"榜单歌先去搜索同名，免费的能直接播；或点右边圆点去波点听"}))}
 async function bodianPlaylists(q){
   const d=parseKuwo(await getText("https://search.kuwo.cn/r.s?all="+encodeURIComponent(q)
     +"&ft=playlist&itemset=web_2013&client=kt&pn=0&rn=20&rformat=json&encoding=utf8"));
@@ -1753,6 +1734,17 @@ async function bodianPlaylists(q){
     title:p.name||p.NAME||p.title||"波点歌单",
     sub:String(p.intro||"").replace(/<[^>]+>/g,"").slice(0,40)||"去波点 App 打开",
     cover:p.hts_pic||p.pic||""}))}
+async function bodianPlayUrl(t){
+  if(!t.free)throw new Error(t.note||"这首要在波点 App 里听");
+  const u=(await getText("https://antiserver.kuwo.cn/anti.s?type=convert_url&rid=MUSIC_"
+    +t.id+"&format=mp3&br=128kmp3&response=url")).trim();
+  if(!/^https:\/\//.test(u)||!u.includes("trackmedia")||!/\.mp3(\?|$)/.test(u))
+    throw new Error("波点这首暂时播不了，点右边圆点去波点听");
+  return u}
+async function bodianLyric(t){
+  const d=await getJSON("https://www.kuwo.cn/openapi/v1/www/lyric/getlyric?musicId="+t.id);
+  return (d.data?.lrclist||[]).map(x=>({t:+x.time,text:String(x.lineLyric||"").trim()}))
+    .filter(x=>x.text&&isFinite(x.t))}
 const ADAPTERS={netease:searchNetease,kugou:searchKugou,qq:searchQq,bodian:searchBodian};
 function playUrl(t){
   if(t.platform==="netease")return "https://music.163.com/song/media/outer/url?id="+t.id+".mp3";
@@ -1762,6 +1754,7 @@ async function resolvePlayUrl(t){
   if(t.platform==="kugou")return kgPlayUrl(t);
   if(t.platform==="qq")return qqPlayUrl(t);
   if(t.platform==="soda")return sodaPlayUrl(t);
+  if(t.platform==="bodian")return bodianPlayUrl(t);
   throw new Error(t.note||"这首要在原 App 里听")}
 async function loadLyric(t){
   lyrics=[];renderLyric(-1);
@@ -1772,7 +1765,7 @@ async function loadLyric(t){
     else if(t.platform==="kugou")lyrics=await kgLyric(t);
     else if(t.platform==="qq")lyrics=await qqLyric(t);
     else if(t.platform==="soda")lyrics=await sodaLyric(t);
-    else if(t.platform==="bodian"){$("#lyric").innerHTML="<p>波点歌词还没接通（需签名协议）</p>";return}
+    else if(t.platform==="bodian")lyrics=await bodianLyric(t);
   }catch(e){}
   renderLyric(-1)}
 /* ---- UI ---- */
@@ -1830,7 +1823,7 @@ function openSearch(){$("#searchPage").classList.add("open");document.body.class
 function closeSearch(){$("#searchPage").classList.remove("open");document.body.classList.remove("search-open");
   if(nav==="search")setNav(prevNav&&prevNav!=="search"?prevNav:"rec")}
 function searchHintText(){const on=PLATFORMS.filter(p=>settings.sources[p.id]).map(p=>esc(p.name));
- return on.length?"已启用音源："+on.join("、")+"。<br>五家都能搜；汽水是联想结果，波点只查歌，VIP/需登录会标注。":"音源都关掉了，去设置里的「音源管理」打开至少一个。"}
+ return on.length?"已启用音源："+on.join("、")+"。<br>五家都能搜；汽水放试听，波点免费歌能播，VIP/需登录会标注。":"音源都关掉了，去设置里的「音源管理」打开至少一个。"}
 function searchHint(){const words=["周杰伦","林俊杰","邓紫棋","陈奕迅","Taylor Swift","热门"];
   $("#searchResults").innerHTML=`<div class="sec">大家都在搜</div><div class="chips">${words.map(w=>`<div class="chip" data-word="${esc(w)}">${esc(w)}</div>`).join("")}</div>
   <div class="empty" style="min-height:0;padding-top:30px">${searchHintText()}</div>`;
@@ -1882,7 +1875,7 @@ const PLATFORM_HOME={
  soda:{cards:[["推荐流","刷到停不下来的推荐"],["热歌榜","现在最火的歌"],["新歌首发","刚上架的新歌"],["歌单","场景歌单合集"]],
      note:"汽水分类、热搜、热歌榜已接通，整曲去汽水 App。"},
  bodian:{cards:[["推荐","为你挑的好歌"],["榜单","热门排行"],["歌单","精选歌单"],["新歌","最新发布"]],
-     note:"波点只查歌与榜单，播放去波点 App。"}};
+     note:"波点免费歌能直接播，付费曲去波点 App。"}};
 const playTri='<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
 function bigCardsHTML(cards){return '<div class="bigrow">'+cards.map((c,i)=>`
  <div class="bigcard" data-card="${i}">${c.cover?`<img src="${esc(c.cover)}" loading="lazy" onerror="this.remove()">`:""}
@@ -2017,11 +2010,11 @@ async function renderBodianHome(seq){
   $("#main").innerHTML='<section data-sec="hot"><div class="sec">波点 · 飙升榜<small>波点</small></div><div id="guessList"><div class="spin"></div></div></section>'
    +'<section data-sec="guess"><div class="sec">分类找歌</div><div id="homeCards"></div></section>'
    +'<section data-sec="cards" style="display:none"></section><section data-sec="playlists" style="display:none"></section>'
-   +'<div class="homenote">波点原生播放、歌词、扫码需桌面协议签名，还没接通；这里用酷我曲库查歌与榜单（波点同属酷我系），点歌跳转波点听，不假装能播。</div>';
+   +'<div class="homenote">波点免费歌能直接播、歌词已接通；付费/会员曲和扫码登录还没接通，点右边圆点去波点听。</div>';
   const cats=[["热门","现在最火的歌"],["新歌","最新发布"],["经典老歌","怀旧金曲"],
     ["抖音热歌","刷到停不下来"],["情歌","深夜必听"]];
   const cards=cats.map(([title,sub])=>({title,sub,
-    go:()=>openSongList(title,"波点只查歌，播放去波点 App。",()=>searchBodian(title))}));
+    go:()=>openSongList(title,"免费歌能直接播，付费曲去波点 App。",()=>searchBodian(title))}));
   cards.push({title:"歌单广场",sub:"酷我歌单搜索",go:()=>openCardList("歌单广场",
     "歌单在波点 App 里打开，这里先看有哪些。",async()=>{
       const pls=await bodianPlaylists("热门");
@@ -2202,7 +2195,7 @@ function bindAccountRows(){
       auth=null;localStorage.removeItem("tl_auth");
       $("#settingsPage").classList.remove("open");showLogin()}});
   document.querySelectorAll("[data-bind]").forEach(el=>el.onclick=()=>{
-    qrPlat=el.dataset.bind;loginMethod="qr";showLogin()});
+    qrPlat=el.dataset.bind;showLogin()});
   const lo=$("#logoutBtn");if(lo)lo.onclick=()=>{
     if(!confirm("退出后会删掉本机绑定的平台账号，下次要重新登录。确定退出？"))return;
     auth=null;localStorage.removeItem("tl_auth");
@@ -2215,7 +2208,7 @@ function renderMe(){currentView="me";
   const loginCard=auth?`<div class="card logincard" id="loginCard">
      <div class="ava logged">${firstBound?`<img src="${esc(firstBound.icon)}" alt="${esc(firstBound.short)}">`:esc((auth.nickname||"R").slice(0,1))}</div>
      <div><div class="lt">${esc(auth.nickname||"听友")}</div>
-     <div class="ls">${auth.phoneTail?"手机号尾号 "+esc(auth.phoneTail):"扫码登录"} · 已绑定 ${boundCount}/5 个平台</div></div>
+     <div class="ls">扫码登录 · 已绑定 ${boundCount}/5 个平台</div></div>
      <div style="margin-left:auto;color:var(--sub2);display:grid;place-items:center">${IC.chevR}</div></div>`
    :`<div class="card logincard" id="loginCard">
      <div class="ava">${IC.personBig}</div>
@@ -2318,7 +2311,7 @@ const SOURCE_STATUS={netease:["已接通","搜索、播放、歌词、歌单、�
  qq:["已接通","搜索、歌词、排行榜、歌单、扫码；多数歌需登录，VIP 需会员"],
  kugou:["已接通","搜索、免费歌播放、歌词、排行榜、歌单分类、扫码；VIP 跳酷狗"],
  soda:["部分接通","分类、热搜、联想、热歌榜、逐字歌词、30 秒试听；整曲与搜索需官方登记"],
- bodian:["部分接通","酷我曲库搜索、飙升榜、歌单搜索；播放、歌词、扫码需签名协议，跳波点"]};
+ bodian:["部分接通","搜索、飙升榜、歌单搜索、歌词已接通；免费歌可播，付费曲与扫码跳波点"]};
 function renderSetSub(id){setView=id;
   const it=SET_ITEMS.find(x=>x.id===id);
   $("#setTitle").textContent=id==="account"?"账号管理":id==="disclaimer"?"免责声明":it.label;
@@ -2327,11 +2320,11 @@ function renderSetSub(id){setView=id;
   $("#setSearchWrap").style.display="none";
   const B=$("#setBody");let h="";
   if(id==="account"){
-    h=`<div class="snote">五平台账号都只存在这台设备上。已绑定的可以解绑，未绑定的点「添加」去登录页扫码或验证码绑定。</div>
+    h=`<div class="snote">五平台账号都只存在这台设备上。已绑定的可以解绑，未绑定的点「添加」去登录页扫码绑定。</div>
     <div class="sgroup" style="padding:4px 18px">${QR_PLATFORMS.map(p=>{const b=bindings[p.id];
       return `<div class="splat"><img src="${esc(p.icon)}" alt="">
        <div class="spm"><div class="spn">${esc(p.name)}</div>
-       <div class="sps ${b?"ok":""}">${b?"已绑定"+(b.nickname?" · "+esc(b.nickname):""):"未绑定"}${p.live?"":p.id==="soda"?" · 扫码需官方登记，可用验证码":" · 扫码需签名协议，可用验证码"}</div></div>
+       <div class="sps ${b?"ok":""}">${b?"已绑定"+(b.nickname?" · "+esc(b.nickname):""):"未绑定"}${p.live?"":p.id==="soda"?" · 扫码需官方登记":" · 扫码需签名协议"}</div></div>
        ${b?`<button class="danger" data-unbind="${esc(p.id)}" type="button">解绑</button>`
           :`<button data-bind="${esc(p.id)}" type="button">添加</button>`}</div>`}).join("")}</div>
     ${auth?'<button class="sbtn danger" id="setLogout" type="button">退出登录并删除全部绑定</button>':""}`;
@@ -2667,7 +2660,7 @@ let debounce;
 $("#q").addEventListener("input",e=>{clearTimeout(debounce);
   debounce=setTimeout(()=>{const q=e.target.value.trim();q?doSearch(q):searchHint()},350)});
 $("#settingsBtn").onclick=openSettings;
-$("#setDone").onclick=closeSettings;
+
 $("#setBack").onclick=()=>setView==="disclaimer"?renderSetSub("about"):renderSetMain();
 $("#setSearch").addEventListener("input",e=>filterSettings(e.target.value));
 $("#searchCancel").onclick=closeSearch;
@@ -2880,7 +2873,7 @@ qq:[["standard","标准","128 kbps AAC"],["exhigh","极高","320 kbps · 需登�
 ["lossless","无损","FLAC · 需会员"],["hires","Hi-Res","高解析 · 需会员"]],
 kugou:[["standard","标准","128 kbps"],["exhigh","极高","320 kbps · 需会员"],["lossless","无损","SQ FLAC · 需会员"]],
 soda:[["standard","试听","30 秒试听，整曲去汽水 App"]],
-bodian:[["standard","跳原App","波点播放还没接通"]]};
+bodian:[["standard","标准","128 kbps · 仅免费歌"]]};
 const TIER_RANK={standard:128,higher:192,exhigh:320,lossless:900,hires:2000};
 let curQualityLabel="极高",curQualityTier=null;
 function tierLabel(tier){return({standard:"标准",higher:"较高",exhigh:"极高",lossless:"无损",hires:"Hi-Res"})[tier]||tier}
@@ -2912,9 +2905,9 @@ req_0:{module:"vkey.GetVkeyServer",method:"CgiGetVkey",
 param:{guid,songmid:[t.id],songtype:[0],uin,loginflag:1,platform:"20",
 ...(filename?{filename:[filename]}:{})}}});
 const d=await getJSON("https://u.y.qq.com/cgi-bin/musicu.fcg",{method:"POST",headers,body});
-return{info:d.req_0?.data?.midurlinfo?.[0],sip:d.req_0?.data?.sip?.[0]||""}};
-let mediaMid=t.mediaMid||"";
-if(!mediaMid){const r=await ask(null);
+return{info:d.req_0?.data?.midurlinfo?.[0],sip:(d.req_0?.data?.sip?.[0]||"").replace(/^http:/,"https:")}};
+let mediaMid=t.mediaMid||"",probe=null;
+if(!mediaMid){const r=await ask(null);probe=r;
 const fn=r.info?.filename||"";mediaMid=fn.replace(/^[A-Z0-9]{4}/,"").replace(/\.[a-z0-9]+$/i,"");
 if(mediaMid)t.mediaMid=mediaMid;
 if(want==="standard"&&r.info?.result===0&&r.info.purl)
@@ -2923,10 +2916,12 @@ if(!mediaMid)throw new Error("QQ 这首取不到播放地址，点圆点去 QQ�
 const r=await ask(prefixes[want]+mediaMid+exts[want]);
 if(r.info?.result===0&&r.info.purl)
 return{url:r.sip+r.info.purl,tier:want,label:tierLabel(want),br:TIER_RANK[want]};
-if(want!=="standard"){const r2=await ask(prefixes.standard+mediaMid+exts.standard);
+if(want!=="standard"){const r2=(probe&&probe.info?.result===0&&probe.info.purl)?probe
+:await ask(prefixes.standard+mediaMid+exts.standard);
 if(r2.info?.result===0&&r2.info.purl)
 return{url:r2.sip+r2.info.purl,tier:"standard",label:"标准",br:128,downgraded:true}}
 throw new Error(t.vip?"QQ VIP 歌曲：绑定会员账号后可播对应音质，或点圆点去 QQ音乐听"
+:bindings.qq?"QQ 登录态可能过期了：去设置「账号管理」重新扫码，或点圆点去 QQ音乐听"
 :"这首需登录 QQ音乐才能播：去设置「账号管理」扫码绑定，或点圆点去原 App")}
 if(t.platform==="kugou"){
 const hash=tier==="lossless"?(t.hashSq||t.id):tier==="exhigh"?(t.hash320||t.id):t.id;
@@ -2936,6 +2931,8 @@ const actual=br>=900?"lossless":br>=300?"exhigh":"standard";
 return{url:d.url,tier:actual,label:tierLabel(actual),br,downgraded:TIER_RANK[actual]<(TIER_RANK[tier]||128)}}
 throw new Error(t.vip?"酷狗 VIP 歌曲，点右边圆点去酷狗听":"这首酷狗暂时播不了，点右边圆点去酷狗听")}
 if(t.platform==="soda")return{url:await sodaPlayUrl(t),tier:"standard",label:"试听",br:96};
+if(t.platform==="bodian")return{url:await bodianPlayUrl(t),tier:"standard",label:"标准",br:128,
+downgraded:tier!=="standard"};
 throw new Error(t.note||"这首要在原 App 里听")}
 /* 跨平台同歌匹配 */
 async function matchOnPlatform(t,pid){
@@ -2956,7 +2953,7 @@ const url=tpl.replace("{name}",encodeURIComponent(t.name))
 try{const d=await getJSON(url);if(d&&d.url)return{track:t,url:d.url,tier:"standard",label:"自定义",br:0}}
 catch(e){}
 return{track:t,url,tier:"standard",label:"自定义",br:0}}
-if(modeSrc==="official"||t.platform==="soda"){
+if(modeSrc==="official"||t.platform==="soda"||t.platform==="bodian"){
 const r=await resolveQuality(t);return{track:t,...r}}
 const order=["netease","kugou","qq"];
 let candidates=order.filter(p=>settings.sources[p]);
@@ -2985,14 +2982,16 @@ let d;try{d=await getJSON("https://lrclib.net/api/get?"+q)}
 catch(e){const s=await getJSON("https://lrclib.net/api/search?"+q);d=Array.isArray(s)?s[0]:null}
 if(!d)throw new Error("LRCLIB 没找到这首的歌词");
 return parseLRC(d.syncedLyrics||d.plainLyrics||"")}
-const mt=pid===t.platform?t:await matchOnPlatform(t,pid);
+let mt=pid===t.platform?t:await matchOnPlatform(t,pid);
+if(!mt&&pid==="bodian"){const list=await searchBodian(t.name+" "+(t.artist||"").split("/")[0].trim()).catch(()=>[]);
+mt=list[0]||null}
 if(!mt)throw new Error(pname(pid)+" 没匹配到同名歌曲");
 if(pid==="netease"){const d=await getJSON("https://music.163.com/api/song/lyric?id="+mt.id+"&lv=1&kv=1&tv=-1");
 return parseLRC(d.lrc?.lyric||"")}
 if(pid==="kugou")return kgLyric(mt);
 if(pid==="qq")return qqLyric(mt);
 if(pid==="soda")return sodaLyric(mt);
-if(pid==="bodian")throw new Error("波点歌词还没接通（需签名协议）");
+if(pid==="bodian")return bodianLyric(mt);
 return[]}
 const _loadLyric0=loadLyric;
 loadLyric=async function(t){
@@ -3272,7 +3271,7 @@ function openMoreMenu(){const t=queue[qi];if(!t)return toast("先选一首歌");
     `<div class="frow" data-playsrc="${id}"><div class="fl">${esc(label)}<small>${esc(sub)}</small></div>
      <div class="fcheck">${settings.playSource===id?"✓":""}</div></div>`).join(""))
   +group("lyricSrc",MIC.lyric,"歌词来源",LYRIC_SOURCES.map(([id,label])=>
-    `<div class="frow" data-lyricsrc="${id}"><div class="fl">${esc(label)}${id==="bodian"?"<small>波点歌词还没接通，选了会如实提示</small>":""}</div>
+    `<div class="frow" data-lyricsrc="${id}"><div class="fl">${esc(label)}${id==="bodian"?"<small>波点歌词已接通</small>":""}</div>
      <div class="fcheck">${settings.lyricSource===id?"✓":""}</div></div>`).join(""))
   +group("beauty",MIC.beauty,"美化",
     `<div class="frow" data-beauty="lyricSize"><div class="fl">大小<small>歌词显示字号</small></div>
@@ -3519,7 +3518,7 @@ renderMe=function(){currentView="me";
  const loginCard=auth?`<div class="card logincard" id="loginCard">
    <div class="ava logged">${firstBound?`<img src="${esc(firstBound.icon)}" alt="${esc(firstBound.short)}">`:esc((auth.nickname||"R").slice(0,1))}</div>
    <div style="flex:1;min-width:0"><div class="lt">${esc(auth.nickname||"听友")}</div>
-   <div class="ls">${auth.phoneTail?"手机号尾号 "+esc(auth.phoneTail):"扫码登录"} · 已绑定 ${boundN}/5 个平台</div></div>
+   <div class="ls">扫码登录 · 已绑定 ${boundN}/5 个平台</div></div>
    <div style="color:var(--sub2);display:grid;place-items:center">${IC.chevR}</div></div>`
   :`<div class="card logincard" id="loginCard">
    <div class="ava">${IC.personBig}</div>
@@ -3959,7 +3958,7 @@ setNav((()=>{const m=getModules().nav.find(x=>x.id===settings.startup);return m&
 
 /* ---- auth ----
    扫码登录（2026-12-30 实测）：网易云、酷狗（Web 签名）、QQ（ptlogin2，需新版壳桥拿二维码图）
-   取码+轮询已接通，真人扫码完成步待真机验证；汽水需官方应用登记、波点需桌面协议签名，
+   取码+轮询已接通，真人扫码完成步待真机验证；汽水需官方应用登记、波点扫码需桌面协议签名，
    两家明说未接通，不造假码。凭证只存本机 localStorage，绝不外发。 */
 let auth=store.get("auth",null);
 if(auth?.type!=="user"){auth=null;localStorage.removeItem("tl_auth")}
@@ -4098,7 +4097,7 @@ async function startQr(){
   $("#qrTip").textContent="打开"+p.name+"，扫一扫登录";
   if(bindings[p.id]){$("#qrState").textContent=p.short+"已绑定，扫码可重新绑定。"}
   if(!p.live){drawQr(null,true);
-    $("#qrState").textContent=p.why+"可以换手机验证码或网页登录，都是"+p.short+"的。";
+    $("#qrState").textContent=p.why+"换个已接通扫码的平台先绑。";
     return}
   if(qrPlat==="kugou")return startQrKugou();
   if(qrPlat==="qq")return startQrQq();
@@ -4115,7 +4114,7 @@ async function startQr(){
     drawQr(null,true);
     $("#qrState").textContent=window.webkit?.messageHandlers?.nativeFetch
       ?"二维码没生成出来，检查网络后点平台重试。"
-      :"预览里连不上网易云，装进 App 后就能扫码。先用手机号登录。"}}
+      :"预览里连不上网易云，装进 App 后就能扫码。"}}
 async function pollQr(){
   if(qrPlat==="kugou")return pollQrKugou();
   if(qrPlat==="qq")return pollQrQq();
@@ -4155,7 +4154,7 @@ async function startQrKugou(){
   }catch(e){drawQr(null,true);
     $("#qrState").textContent=hasBridge()
       ?"酷狗二维码没生成出来，检查网络后点平台重试。"
-      :"预览里连不上酷狗，装进 App 后就能扫码。先用手机号登录。"}}
+      :"预览里连不上酷狗，装进 App 后就能扫码。"}}
 async function pollQrKugou(){
   try{const url=kgSignedUrl("https://login-user.kugou.com/v2/get_userinfo_qrcode",
       {plat:4,qrcode:qrKey});
@@ -4164,7 +4163,7 @@ async function pollQrKugou(){
     else if(st===0){stopQrPoll();$("#qrState").textContent="二维码过期了，正在换新的…";startQr()}
     else if(st===4){stopQrPoll();
       bindPlatform("kugou",d.data.nickname||"酷狗账号",
-        {credential:d.data.token||"",userid:d.data.userid||0})}
+        {credential:d.data.token||"",userid:d.data.userid||0,avatar:d.data.pic||""})}
   }catch(e){/* 网络抖动，下一轮再查 */}}
 function cookieJarFrom(header,jar={}){
   if(!header)return jar;
@@ -4174,13 +4173,13 @@ function cookieJarFrom(header,jar={}){
 const jarHeader=jar=>Object.entries(jar).map(([k,v])=>k+"="+v).join("; ");
 async function startQrQq(){
   $("#qrState").textContent="正在生成 QQ 二维码…";drawQr(null,true);
-  if(!hasBridge()){$("#qrState").textContent="预览里生成不了 QQ 二维码，装进 App 后用手机 QQ 扫码。先用手机号登录。";return}
+  if(!hasBridge()){$("#qrState").textContent="预览里生成不了 QQ 二维码，装进 App 后用手机 QQ 扫码。";return}
   try{const env=await nativeFetch("https://ssl.ptlogin2.qq.com/ptqrshow?appid=716027609&e=2&l=M&s=3&d=72&v=4&t="
       +Math.random()+"&daid=383&pt_3rd_aid=100497308",{raw:true});
     const jar=cookieJarFrom(env.headers?.["set-cookie"]||env.headers?.["Set-Cookie"]);
     if(env.legacy||!env.bodyBase64||!jar.qrsig){
       drawQr(null,true);
-      $("#qrState").textContent="当前 App 壳版本还不支持 QQ 扫码（拿不到二维码图），更新壳后可用；先用手机号或网页登录。";
+      $("#qrState").textContent="当前 App 壳版本还不支持 QQ 扫码（拿不到二维码图），更新壳后可用。";
       return}
     qrExtra={jar};
     drawQrImage("data:image/png;base64,"+env.bodyBase64);
@@ -4212,6 +4211,9 @@ async function pollQrQq(){
         next=step.headers?.location||step.headers?.Location||"";
         if(next&&next.startsWith("/"))next=new URL(next,"https://y.qq.com").href}
       const uin=String(jar.uin||"").replace(/^o0*/,"");
+      if(!(jar.qqmusic_key||jar.qm_keyst)||!uin){
+        $("#qrState").textContent="QQ 登录没完成（没拿到音乐登录凭证），点平台重新扫码。";return}
+      delete jar.qrsig;
       bindPlatform("qq","QQ音乐账号",{credential:jarHeader(jar),uin})}
   }catch(e){/* 网络抖动，下一轮再查 */}}
 function curPlat(){return QR_PLATFORMS.find(x=>x.id===qrPlat)}
@@ -4220,65 +4222,22 @@ function renderQrPlats(){
     `<div class="${qrPlat===p.id?"on":""}" data-qrplat="${esc(p.id)}">${esc(p.short)}${bindings[p.id]?' <span class="ck">✓</span>':""}</div>`).join("");
   document.querySelectorAll("[data-qrplat]").forEach(el=>el.onclick=()=>{
     qrPlat=el.dataset.qrplat;renderQrPlats();syncPanes();
-    if(loginMethod==="qr")startQr()})}
+    startQr()})}
 function syncPanes(){const p=curPlat();
-  /* 三种登录方式全部对应上方选中的平台，切换平台同步切换，不串台 */
+  /* 扫码对应上方选中的平台，切换平台同步切换，不串台 */
   $("#qrHead").textContent="使用"+p.name+"官方 App 扫码登录";
   $("#qrTip").textContent="打开"+p.name+"，扫一扫登录";
   $("#qrHint").textContent=p.id==="qq"
     ?"用手机 QQ 的扫一扫登录（不是微信）。只有一台设备？截图二维码，到 QQ 扫一扫里选相册识别"
     :"只有一台设备？截图二维码，到"+p.name+"的扫一扫里选择相册识别，然后回到这里即可";
   const ql=$("#qrLogo");ql.src=p.icon;ql.alt=p.name;
-  $("#phoneNote").innerHTML="用手机号验证码登录 <b>"+esc(p.name)+"</b>。短信服务还没接，演示阶段任意 6 位数字可走流程。";
-  $("#loginBtn").textContent="登录"+p.short;
-  $("#webNote").innerHTML="打开 <b>"+esc(p.name)+"</b> 官方网页，在官方页面完成登录。";
-  $("#webBtn").textContent="打开"+p.short+"官方网页登录";
-  $("#webHint").textContent="在"+p.name+"官方页面登录后回到这里，用扫码完成绑定。网页登录后自动带回账号的功能还没接通，不会假装已登录。";
 }
-function showLogin(){$("#login").classList.add("open");syncLoginCancel();renderQrPlats();switchLoginTab(loginMethod)}
+function showLogin(){$("#login").classList.add("open");syncLoginCancel();renderQrPlats();syncPanes();startQr()}
 function hideLogin(){$("#login").classList.remove("open");stopQrPoll()}
 function enterApp(){hideLogin();if(nav==="me")renderMe();
   if($("#settingsPage").classList.contains("open")&&setView==="account")renderSetSub("account")}
-let loginMethod="qr";
-function switchLoginTab(m){loginMethod=m;
-  document.querySelectorAll("#loginMethods div").forEach(el=>
-    el.classList.toggle("on",el.dataset.method===m));
-  $("#paneQr").style.display=m==="qr"?"":"none";
-  $("#panePhone").style.display=m==="phone"?"":"none";
-  $("#paneWeb").style.display=m==="web"?"":"none";
-  $("#loginErr").classList.remove("show");syncPanes();
-  if(m==="qr")startQr();else stopQrPoll()}
-document.querySelectorAll("#loginMethods div").forEach(el=>
-  el.onclick=()=>switchLoginTab(el.dataset.method));
 $("#loginCancel").onclick=()=>{if(!hasAccount())return;hideLogin();if(nav==="me")renderMe();
   if($("#settingsPage").classList.contains("open")&&setView==="account")renderSetSub("account")};
-$("#webBtn").onclick=()=>{const p=curPlat();
-  toast("正在打开"+p.name+"官方网页…");window.open(p.web,"_blank")};
-function loginError(m){const e=$("#loginErr");e.textContent=m;e.classList.add("show")}
-let codeTimer=null;
-$("#getCode").onclick=()=>{
-  const phone=$("#phone").value.trim();
-  if(!/^1[3-9]\d{9}$/.test(phone))return loginError("手机号不对，检查一下再输。");
-  $("#loginErr").classList.remove("show");
-  /* TODO 接后端短信服务后在这里请求发送验证码 */
-  toast(curPlat().short+"短信服务还没接，演示阶段随便输 6 位数字就能登录");
-  let left=60;const b=$("#getCode");b.disabled=true;b.textContent=left+"s 后重试";
-  clearInterval(codeTimer);
-  codeTimer=setInterval(()=>{left--;if(left<=0){clearInterval(codeTimer);b.disabled=false;b.textContent="获取验证码"}
-    else b.textContent=left+"s 后重试"},1000)};
-$("#loginBtn").onclick=()=>{
-  const phone=$("#phone").value.trim(),code=$("#code").value.trim();
-  if(!/^1[3-9]\d{9}$/.test(phone))return loginError("手机号不对，检查一下再输。");
-  if(!/^\d{6}$/.test(code))return loginError("验证码是 6 位数字。");
-  $("#loginErr").classList.remove("show");
-  const b=$("#loginBtn");b.disabled=true;b.innerHTML='<span class="spin"></span>登录中…';
-  /* TODO 接后端校验验证码；现在只写本地状态 */
-  setTimeout(()=>{b.disabled=false;syncPanes();
-    auth={type:"user",nickname:"听友"+phone.slice(-4),phoneTail:phone.slice(-4)};
-    store.set("auth",auth);
-    bindings[qrPlat]={boundAt:Date.now(),nickname:auth.nickname,via:"phone",phoneTail:phone.slice(-4)};
-    store.set("bindings",bindings);
-    enterApp();toast(curPlat().short+"登录好了")},800)};
 if(hasAccount()){enterApp();
   if(settings.startup==="me")setNav("me");
   else if(settings.startup==="rec"&&!settings.showRec)setNav("me");
@@ -4328,6 +4287,773 @@ else showLogin();
  window.__syncPill=sync;
  window.addEventListener("resize",sync);
  sync();requestAnimationFrame(sync);setTimeout(sync,350);
+})();
+
+
+/* ===== 2026-12-30 歌词同步攻坚 + 登录数据同步 + 头像ID + 设置完成键删除 =====
+歌词：五家时间轴（网易云 yrc 逐字 / QQ 借酷狗 KRC 逐字 / 酷狗 KRC 解密逐字 /
+波点 lrclist 逐行 / 汽水 KRC 逐字+试听偏移），播放页/底栏胶囊/控制条三处共用
+syncLyricAt 一个入口，rAF 逐帧对时，拖动进度预览跟随，美化里偏移校准。
+同步：扫码绑定后自动拉该平台资料(头像/昵称/ID)/歌单/我喜欢/每日推荐/排行/
+最近播放/壁纸进梦境；梦境点红心回写平台。汽水/波点无扫码登录，如实标注。 */
+(function(){
+const _st=document.createElement("style");
+_st.textContent="#lyric p .ltrans{display:block;font-size:.62em;font-weight:500;opacity:.55;margin-top:2px}"
++"#lyric p.on .ltrans{opacity:.75}"
++".syncpl{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer}"
++".syncpl img{width:46px;height:46px;border-radius:10px;object-fit:cover;background:var(--fill)}"
++".syncpl .sp-t{font-weight:600}.syncpl .sp-s{font-size:12px;color:var(--sub2)}"
++".syncstat{font-size:12px;color:var(--sub2);line-height:1.6;padding:2px 18px 10px;white-space:pre-wrap}";
+document.head.appendChild(_st);
+if(settings.lyricOffset===undefined)settings.lyricOffset=0;
+/* ---------- 歌词解析 ---------- */
+function normalizeLyrics(list){
+const seen=new Set(),out=[];
+for(const l of (list||[])){
+if(!l||!isFinite(l.t)||l.t<0)continue;
+const text=String(l.text||"").trim();if(!text)continue;
+const key=l.t.toFixed(2)+"|"+text;if(seen.has(key))continue;seen.add(key);
+const words=Array.isArray(l.words)&&l.words.length
+?l.words.filter(w=>w&&isFinite(w.t)&&w.text).sort((a,b)=>a.t-b.t):undefined;
+out.push({t:l.t,text,words,trans:l.trans||undefined})}
+return out.sort((a,b)=>a.t-b.t)}
+parseLRC=function(raw){
+const s=String(raw||"");
+const offM=s.match(/\[offset:\s*([+-]?\d+)\]/i);
+const off=offM?+offM[1]/1000:0;
+const out=[];
+for(const line of s.split(/\r?\n/)){
+const stamps=[...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+if(!stamps.length)continue;
+const text=line.replace(/\[\d+:\d+(?:\.\d+)?\]/g,"").trim();
+if(!text)continue;
+for(const m of stamps)out.push({t:+m[1]*60+ +m[2]+off,text})}
+return normalizeLyrics(out)};
+parseKRC=function(raw){
+const out=[];
+for(const line of String(raw||"").split(/\r?\n/)){
+const m=line.match(/^\[(\d+),(\d+)\](.*)$/);if(!m)continue;
+const base=+m[1]/1000,words=[];
+const re=/<(\d+),(\d+),\d+>([^<]*)/g;let wm;
+while((wm=re.exec(m[3])))if(wm[3])
+words.push({t:base+ +wm[1]/1000,end:base+(+wm[1]+ +wm[2])/1000,text:wm[3]});
+const text=m[3].replace(/<\d+,\d+,\d+>/g,"").trim();
+if(text)out.push({t:base,text,words:words.length?words:undefined})}
+return normalizeLyrics(out)};
+function parseYRC(raw){
+const out=[];
+for(const line of String(raw||"").split(/\r?\n/)){
+const m=line.match(/^\[(\d+),(\d+)\](.*)$/);if(!m)continue;
+const base=+m[1]/1000,words=[];
+const re=/\((\d+),(\d+),\d+\)([^(]*)/g;let wm;
+while((wm=re.exec(m[3])))if(wm[3])
+words.push({t:+wm[1]/1000,end:(+wm[1]+ +wm[2])/1000,text:wm[3]});
+const text=m[3].replace(/\(\d+,\d+,\d+\)/g,"").trim();
+if(text&&!(base===0&&words.every(w=>w.end-w.t<0.01)))
+out.push({t:base,text,words:words.length?words:undefined})}
+return normalizeLyrics(out)}
+function attachTrans(lines,transRaw){
+if(!transRaw)return lines;
+const trans=parseLRC(transRaw);if(!trans.length)return lines;
+let j=0;
+for(const l of lines){
+while(j<trans.length-1&&Math.abs(trans[j+1].t-l.t)<Math.abs(trans[j].t-l.t))j++;
+if(trans[j]&&Math.abs(trans[j].t-l.t)<0.6&&trans[j].text!==l.text)l.trans=trans[j].text}
+return lines}
+async function neteaseLyric(t){
+const d=await getJSON("https://music.163.com/api/song/lyric?id="+t.id+"&lv=-1&kv=-1&tv=-1&yv=-1");
+let lines=d.yrc?.lyric?parseYRC(d.yrc.lyric):[];
+if(!lines.length)lines=parseLRC(d.lrc?.lyric||"");
+return attachTrans(lines,d.tlyric?.lyric||"")}
+/* 酷狗逐字：download fmt=krc 拿加密 KRC 解密，失败退 fmt=lrc */
+async function kgLyricWord(t){
+const kw=encodeURIComponent(t.name+" "+t.artist);
+const d=await getJSON("https://krcs.kugou.com/search?ver=1&man=yes&client=mobi&keyword="+kw
++"&duration="+Math.round((t.dur||0)*1000)+"&hash="+t.id+"&album_audio_id="+(t.albumAudioId||""));
+const cands=d.candidates||[];if(!cands.length)return[];
+const pick=cands.find(c=>String(c.product_from||"").includes("官方"))
+||cands.slice().sort((a,b)=>Math.abs((a.duration||0)-(t.dur||0)*1000)
+-Math.abs((b.duration||0)-(t.dur||0)*1000))[0];
+for(const fmt of ["krc","lrc"]){
+try{
+const dl=await getJSON("https://lyrics.kugou.com/download?ver=1&client=pc&id="+pick.id
++"&accesskey="+pick.accesskey+"&fmt="+fmt+"&charset=utf8");
+if(!dl.content)continue;
+const bin=atob(dl.content),buf=new Uint8Array(bin.length);
+for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+let text;
+if(fmt==="krc"&&buf.length>4&&String.fromCharCode(...buf.slice(0,4))==="krc1"){
+const KEY=[0x40,0x47,0x61,0x77,0x5e,0x32,0x74,0x47,0x51,0x36,0x31,0x2d,0xce,0xd2,0x6e,0x69];
+const enc=buf.slice(4);
+for(let i=0;i<enc.length;i++)enc[i]^=KEY[i%16];
+const stream=new Blob([enc]).stream().pipeThrough(new DecompressionStream("deflate"));
+text=await new Response(stream).text()}
+else text=new TextDecoder().decode(buf);
+const lines=fmt==="krc"?parseKRC(text):parseLRC(text);
+if(lines.length)return lines}catch(e){}}
+return[]}
+const lyricNorm=s=>String(s||"").toLowerCase().replace(/[\s，。！？、,.!?;；:：'"“”‘’()（）\[\]\-—_·・]/g,"");
+/* QQ 只有逐行 LRC：借酷狗同歌 KRC 词时间，按行文本对齐+平移贴回；
+校验门：时长差>2s 或对齐行<60% 就不借，保持逐行。credits 行时间差大自动跳过。 */
+async function qqLyricWord(t){
+const d=await getJSON("https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid="
++t.id+"&format=json&nobase64=1&g_tk=5381",{headers:QQ_H});
+const lines=attachTrans(parseLRC(d.lyric||""),d.trans||"");
+if(!lines.length)return lines;
+try{
+const list=await searchKugou(t.name+" "+(t.artist||"").split("/")[0].trim());
+const hit=list.find(x=>lyricNorm(x.name)===lyricNorm(t.name)
+&&(!t.dur||!x.dur||Math.abs(x.dur-t.dur)<=2));
+if(!hit)return lines;
+const kg=await kgLyricWord(hit);
+const byText=new Map();
+for(const l of kg)if(l.words&&l.words.length){
+const k=lyricNorm(l.text);if(!k)continue;
+if(!byText.has(k))byText.set(k,[]);byText.get(k).push(l)}
+let borrowed=0;const plan=[];
+for(const l of lines){
+const cands=byText.get(lyricNorm(l.text));if(!cands||!cands.length)continue;
+const best=cands.reduce((a,b)=>Math.abs(b.t-l.t)<Math.abs(a.t-l.t)?b:a);
+if(Math.abs(best.t-l.t)>1.0)continue;
+plan.push([l,best]);borrowed++}
+if(borrowed<Math.max(3,lines.length*0.5))return lines;
+for(const [l,best] of plan){
+const shift=l.t-best.t;
+l.words=best.words.map(w=>({t:w.t+shift,end:(w.end??w.t)+shift,text:w.text}))}
+}catch(e){}
+return lines}
+/* 汽水试听不是从 0 秒开始：解析 previewStart，歌词按偏移对齐 */
+const _sodaPlayUrl0=sodaPlayUrl;
+sodaPlayUrl=async function(t){
+const html=await getText("https://music.douyin.com/qishui/share/track?track_id="+t.id);
+const m=html.match(/"audioWithLyricsOption":\{[\s\S]*?"url":"([^"]+)"/);
+if(!m)throw new Error("汽水试听没取到，整曲去汽水 App 听");
+const pm=html.match(/"(?:previewStart|offsetStart)":\s*([\d.]+)/);
+t.previewStart=pm?+pm[1]:0;
+return JSON.parse('"'+m[1]+'"')};
+lyricFrom=async function(t,pid){
+if(pid==="lrclib"){
+const q=new URLSearchParams({track_name:t.name,artist_name:(t.artist||"").split("/")[0].trim()});
+if(t.album)q.set("album_name",t.album);if(t.dur)q.set("duration",Math.round(t.dur));
+let d;try{d=await getJSON("https://lrclib.net/api/get?"+q)}
+catch(e){const s=await getJSON("https://lrclib.net/api/search?"+q);d=Array.isArray(s)?s[0]:null}
+if(!d)throw new Error("LRCLIB 没找到这首的歌词");
+return parseLRC(d.syncedLyrics||d.plainLyrics||"")}
+let mt=pid===t.platform?t:await matchOnPlatform(t,pid);
+if(!mt&&(pid==="bodian"||pid==="kugou"||pid==="qq")){
+const fn=pid==="bodian"?searchBodian:pid==="kugou"?searchKugou:searchQq;
+const list=await fn(t.name+" "+(t.artist||"").split("/")[0].trim()).catch(()=>[]);
+mt=list.find(x=>lyricNorm(x.name)===lyricNorm(t.name))||list[0]||null}
+if(!mt)throw new Error(pname(pid)+" 没匹配到同名歌曲");
+if(pid==="netease")return neteaseLyric(mt);
+if(pid==="kugou")return kgLyricWord(mt);
+if(pid==="qq")return qqLyricWord(mt);
+if(pid==="soda")return normalizeLyrics(await sodaLyric(mt));
+if(pid==="bodian")return normalizeLyrics(await bodianLyric(mt));
+return[]};
+/* ---------- 同步引擎：三处共用 ---------- */
+let lyricBuiltFor=null,lyricUserScrollAt=0;
+function lyricBase(){const t=queue[qi];
+return t&&t.platform==="soda"?(t.previewStart||0):0}
+function lyricIdxAt(time){
+const eff=time+lyricBase()+(settings.lyricOffset||0);
+let lo=0,hi=lyrics.length-1,idx=-1;
+while(lo<=hi){const mid=(lo+hi)>>1;
+if(lyrics[mid].t<=eff){idx=mid;lo=mid+1}else hi=mid-1}
+return idx}
+function buildLyricDOM(){
+const box=$("#lyric");
+box.innerHTML=lyrics.length?lyrics.map(l=>{
+const words=l.words&&l.words.length
+?l.words.map(w=>`<span class="w" data-wt="${w.t}">${esc(w.text)}</span>`).join("")
+:esc(l.text);
+return `<p>${words}${l.trans?`<small class="ltrans">${esc(l.trans)}</small>`:""}</p>`}).join("")
+:"<p>暂无歌词</p>";
+lyricBuiltFor=lyrics}
+renderLyric=function(idx){
+if(lyricBuiltFor!==lyrics)buildLyricDOM();
+renderLyric._i=idx;
+const box=$("#lyric");
+box.querySelectorAll("p.on").forEach(p=>{p.classList.remove("on");
+p.querySelectorAll(".w.sung").forEach(w=>w.classList.remove("sung"))});
+const on=idx>=0?box.children[idx]:null;
+if(on){on.classList.add("on");
+if($("#full").classList.contains("lyric-on")&&Date.now()-lyricUserScrollAt>3000)
+on.scrollIntoView({block:"center",behavior:"smooth"})}
+updateCapsule();
+const t=queue[qi];
+if(settings.miniLyric)$("#mSub").textContent=lyrics[idx]?.text
+||(t?pname(t.platform)+" · "+t.artist:"");
+if(t&&settings.sysLyric)syncMediaSession(t)};
+function syncLyricAt(time){
+if(!lyrics.length)return;
+const idx=lyricIdxAt(time);
+if(idx!==renderLyric._i)renderLyric(idx);
+const line=lyrics[idx];
+if(line&&line.words){
+const eff=time+lyricBase()+(settings.lyricOffset||0);
+const on=$("#lyric").children[idx];
+if(on)on.querySelectorAll(".w").forEach(el=>
+el.classList.toggle("sung",eff>=+el.dataset.wt))}}
+let lyricRaf=0;
+function lyricLoop(){
+lyricRaf=requestAnimationFrame(lyricLoop);
+if(!seeking&&!audio.paused)syncLyricAt(audio.currentTime)}
+function armLyricLoop(){
+cancelAnimationFrame(lyricRaf);
+if(!audio.paused)lyricLoop()}
+audio.addEventListener("play",armLyricLoop);
+audio.addEventListener("pause",()=>{cancelAnimationFrame(lyricRaf);syncLyricAt(audio.currentTime)});
+audio.addEventListener("seeked",()=>syncLyricAt(audio.currentTime));
+audio.addEventListener("timeupdate",()=>{if(!seeking)syncLyricAt(audio.currentTime)});
+$("#seek").addEventListener("input",e=>{
+if(audio.duration)syncLyricAt(e.target.value/1000*audio.duration)});
+$("#seek").addEventListener("change",e=>{
+if(audio.duration)syncLyricAt(e.target.value/1000*audio.duration)});
+$("#lyric").addEventListener("touchmove",()=>{lyricUserScrollAt=Date.now()},{passive:true});
+$("#lyric").addEventListener("wheel",()=>{lyricUserScrollAt=Date.now()},{passive:true});
+let lyricSeq=0;
+loadLyric=async function(t){
+const my=++lyricSeq;
+const src=settings.lyricSource||"auto";
+const key=trackKey(t)+":"+src+":v2";
+if(lyricCache[key]&&lyricCache[key].length){
+lyrics=normalizeLyrics(lyricCache[key]);renderLyric(-1);syncLyricAt(audio.currentTime);return}
+lyrics=[];renderLyric(-1);
+const tries=src==="auto"?[t.platform,"netease","kugou","qq","lrclib"]:[src];
+let got=[];
+for(const pid of [...new Set(tries)]){
+try{got=await lyricFrom(t,pid);if(got&&got.length)break}catch(e){got=[]}
+if(my!==lyricSeq)return}
+if(my!==lyricSeq)return;
+lyrics=normalizeLyrics(got||[]);
+if(lyrics.length){lyricCache[key]=lyrics;
+const keys=Object.keys(lyricCache);if(keys.length>120)delete lyricCache[keys[0]];
+try{store.set("lyricCache",lyricCache)}catch(e){}}
+renderLyric(-1);syncLyricAt(audio.currentTime)};
+/* 偏移校准：三点「美化」里 ±0.1 秒，点数值重置 */
+const _openMoreMenu0=openMoreMenu;
+openMoreMenu=function(){
+_openMoreMenu0();
+const sub=document.querySelector('[data-msub="beauty"]');if(!sub)return;
+const row=document.createElement("div");row.className="frow";
+const label=()=>{const v=settings.lyricOffset||0;
+return (v>0?"+":"")+v.toFixed(1)+" 秒"};
+row.innerHTML=`<div class="fl">歌词偏移<small>歌词快了点 −，慢了点 ＋；点数值重置</small></div>
+<div class="fv" style="display:flex;gap:8px;align-items:center">
+<button type="button" data-loff="-0.1" aria-label="歌词提前" style="min-width:44px;min-height:44px">−</button>
+<span data-loffval>${label()}</span>
+<button type="button" data-loff="0.1" aria-label="歌词延后" style="min-width:44px;min-height:44px">＋</button></div>`;
+sub.appendChild(row);
+row.querySelectorAll("[data-loff]").forEach(b=>b.onclick=e=>{
+e.stopPropagation();
+settings.lyricOffset=Math.round(((settings.lyricOffset||0)+ +b.dataset.loff)*10)/10;
+settings.lyricOffset=Math.max(-3,Math.min(3,settings.lyricOffset));
+saveSettings();row.querySelector("[data-loffval]").textContent=label();
+syncLyricAt(audio.currentTime)});
+row.querySelector("[data-loffval]").onclick=e=>{
+e.stopPropagation();settings.lyricOffset=0;saveSettings();
+row.querySelector("[data-loffval]").textContent=label();syncLyricAt(audio.currentTime)}};
+
+/* ---------- 登录数据同步 ---------- */
+let syncState=store.get("syncState",{});
+let pendingWrites=store.get("pendingWrites",[]);
+const httpsify=u=>String(u||"").replace(/^http:/,"https:");
+const bust=u=>u+(u.includes("?")?"&":"?")+"_="+Date.now();
+function saveSync(){try{store.set("syncState",syncState)}catch(e){
+const slim={};for(const k in syncState){const s={...syncState[k]};
+delete s.daily;delete s.recent;delete s.rank;slim[k]=s}
+try{store.set("syncState",slim)}catch(e2){}}}
+function primaryProfile(){
+const bound=QR_PLATFORMS.map(p=>({p,b:bindings[p.id]})).filter(x=>x.b)
+.sort((a,b2)=>(a.b.boundAt||0)-(b2.b.boundAt||0));
+for(const x of bound)if(x.b.avatar||x.b.nickname)return{...x,profile:syncState[x.p.id]?.profile};
+return bound[0]?{...bound[0],profile:syncState[bound[0].p.id]?.profile}:null}
+function applyProfile(pid,prof){
+if(!bindings[pid]||!prof)return;
+bindings[pid]={...bindings[pid],
+nickname:prof.nickname||bindings[pid].nickname,
+avatar:prof.avatar||bindings[pid].avatar||"",
+uid:prof.uid||bindings[pid].uid||"",
+displayId:prof.displayId||bindings[pid].displayId||""};
+store.set("bindings",bindings);
+const prim=primaryProfile();
+if(auth&&prim&&prim.b.nickname){auth.nickname=prim.b.nickname;store.set("auth",auth)}}
+function mergeLiked(pid,tracks){
+const ids=new Set(tracks.map(t=>String(t.id)));
+const before=favs.length;
+favs=favs.filter(f=>!(f.platform===pid&&f.syncedFrom===pid&&!ids.has(String(f.id))));
+const have=new Set(favs.filter(f=>f.platform===pid).map(f=>String(f.id)));
+let added=0;
+for(const t of tracks){if(have.has(String(t.id)))continue;
+favs.push({...t,syncedFrom:pid});added++}
+try{store.set("favs",favs)}catch(e){
+favs=favs.slice(0,1500);try{store.set("favs",favs)}catch(e2){}}
+return{added,removed:before-favs.length+added,total:tracks.length}}
+function addWallFromSync(pid,url){
+if(!url)return"无背景图";
+url=httpsify(url);
+if(wallLib.some(w=>w.sourceUrl===url))return"壁纸已在库里";
+if(wallLib.length>=20)return"壁纸库满了（20 张），没加进去，删几张再同步";
+const item={id:"sync-"+pid+"-"+md5hex(url).slice(0,10),data:url,sourceUrl:url,syncFrom:pid};
+wallLib.push(item);
+try{store.set("wallLib",wallLib)}catch(e){wallLib.pop();return"本地空间不够，壁纸没存下"}
+if(!settings.wallpapers.common){settings.wallpapers.common=item.id;saveSettings();
+applyWallpaper();return"壁纸已同步并设为通用壁纸"}
+return"壁纸已同步进壁纸库（没覆盖你现在的壁纸）"}
+async function writeBack(pid,t,liked){
+if(pid==="netease"){
+const d=await getJSON(bust("https://music.163.com/api/radio/like?trackId="+t.id
++"&like="+(liked?"true":"false")),
+{headers:{Referer:"https://music.163.com",...credHeader("netease")}});
+if(d.code!==200)throw new Error("netease like "+d.code);
+return}
+if(pid==="qq"){
+let songId=t.songId;
+if(!songId){const list=await searchQq(t.name+" "+(t.artist||"").split("/")[0].trim());
+songId=list.find(x=>x.id===t.id)?.songId}
+if(!songId)throw new Error("qq songId 缺失");
+const d=await qqMusicu("music.musicasset.PlaylistDetailWrite",
+liked?"AddSonglist":"DelSonglist",
+{dirId:201,tid:0,v_songPair:[{songId:+songId,songType:13}]});
+if(!(d.code===0&&(d.data?.retCode===0||d.data?.retCode===undefined)))
+throw new Error("qq write "+d.code+"/"+d.data?.retCode);
+return}
+if(pid==="kugou"){
+const st=syncState.kugou||{};
+if(liked){
+const d=await kgGateway("/cloudlist.service/v6/add_song",null,
+{userid:+bindings.kugou.userid,token:bindings.kugou.credential,
+listid:st.likedListId||2,list_ver:0,type:0,slow_upload:1,scene:"false;null",
+data:[{number:1,name:t.name,hash:t.id,size:0,sort:0,timelen:Math.round((t.dur||0)*1000),
+bitrate:0,album_id:t.albumId||0,mixsongid:t.mixsongid||t.albumAudioId||0}]},
+{last_time:Date.now(),last_area:"gztx"});
+if(d.error_code!==0&&d.status!==1)throw new Error("kg add "+d.error_code);
+}else{
+let fileid=st.fileIds?.[t.id];
+if(!fileid){await syncKugouLikedOnly();fileid=syncState.kugou?.fileIds?.[t.id]}
+if(!fileid)throw new Error("kg fileid 缺失");
+const d=await kgGateway("/v4/delete_songs","cloudlist.service.kugou.com",
+{listid:st.likedListId||2,userid:+bindings.kugou.userid,
+token:bindings.kugou.credential,type:0,list_ver:0,data:[{fileid}]});
+if(d.error_code!==0&&d.status!==1)throw new Error("kg del "+d.error_code)}
+return}
+throw new Error(pid+" 无回写")}
+const _toggleFav0=toggleFav;
+toggleFav=function(t){
+const wasFav=isFav(t);
+_toggleFav0(t);
+const liked=!wasFav;
+if(["netease","qq","kugou"].includes(t.platform)&&bindings[t.platform]){
+writeBack(t.platform,t,liked).then(()=>{
+const f=favs.find(x=>x.platform===t.platform&&x.id===t.id);
+if(f&&liked){f.syncedFrom=t.platform;store.set("favs",favs)}
+toast(liked?"已同步到"+pname(t.platform)+"我喜欢":"已从"+pname(t.platform)+"我喜欢移除")
+}).catch(()=>{
+pendingWrites.push({pid:t.platform,track:t,liked,at:Date.now()});
+store.set("pendingWrites",pendingWrites);
+toast("已存本地，同步到"+pname(t.platform)+"没成功，账号管理里点「立即同步」重试")})}};
+/* 网易云 */
+async function neGet(path){
+return getJSON(bust("https://music.163.com"+path),
+{headers:{Referer:"https://music.163.com",...credHeader("netease")}})}
+async function syncNetease(){
+const notes=[];const st=syncState.netease=syncState.netease||{};
+const acc=await neGet("/api/nuser/account/get");
+const prof=acc.profile;
+if(!prof)throw new Error("网易云登录态失效，重新扫码绑定");
+const uid=prof.userId;
+st.profile={nickname:prof.nickname,avatar:httpsify(prof.avatarUrl),
+uid:String(uid),background:httpsify(prof.backgroundUrl)};
+applyProfile("netease",st.profile);
+notes.push("资料："+prof.nickname+"（ID "+uid+"）");
+notes.push(addWallFromSync("netease",prof.backgroundUrl));
+const pl=await neGet("/api/user/playlist/?uid="+uid+"&limit=1000&offset=0");
+if(pl.code===-462)notes.push("歌单被风控拦了（-462），稍后再同步");
+const playlists=pl.playlist||[];
+st.playlists=playlists.map(p=>({pid:"netease",id:String(p.id),name:p.name,
+count:p.trackCount,cover:httpsify(p.coverImgUrl),specialType:p.specialType,
+own:String(p.userId)===String(uid),privacy:p.privacy}));
+notes.push("歌单 "+st.playlists.length+" 个");
+const likedPl=playlists.find(p=>p.specialType===5);
+if(likedPl){
+const det=await neGet("/api/v6/playlist/detail?id="+likedPl.id+"&n=1000");
+const order=new Map((det.playlist?.trackIds||[]).map((x,i)=>[String(x.id),x.at||-i]));
+let tracks=(det.playlist?.tracks||[]).map(s=>mapNeteaseSong(s));
+const missing=(det.playlist?.trackIds||[]).map(x=>String(x.id))
+.filter(id=>!tracks.some(t=>t.id===id)).slice(0,1000);
+for(let i=0;i<missing.length;i+=500){
+const c=missing.slice(i,i+500).map(id=>({id:+id}));
+const sd=await neGet("/api/v3/song/detail?c="+encodeURIComponent(JSON.stringify(c)));
+tracks.push(...(sd.songs||[]).map(s=>mapNeteaseSong(s)))}
+tracks.sort((a,b)=>(order.get(b.id)||0)-(order.get(a.id)||0));
+const m=mergeLiked("netease",tracks);
+st.likedCount=tracks.length;
+notes.push("我喜欢 "+tracks.length+" 首（新增 "+m.added+"）")}
+const daily=await neGet("/api/v3/discovery/recommend/songs").catch(()=>null);
+if(daily?.data?.dailySongs?.length){
+st.daily=daily.data.dailySongs.map(s=>mapNeteaseSong(s));
+notes.push("每日推荐 "+st.daily.length+" 首")}
+const rec=await neGet("/api/v1/play/record?uid="+uid+"&type=0").catch(()=>null);
+if(rec?.allData?.length){
+st.rank=rec.allData.map(x=>({track:mapNeteaseSong(x.song),n:x.playCount||0}));
+notes.push("听歌排行 "+st.rank.length+" 首")}
+else notes.push("听歌排行没取到（账号里可能关了公开）");
+notes.push("最近播放时间线走加密接口，梦境还没接；最近页先用本地记录+一周排行");
+st.notes=notes;st.at=Date.now();saveSync();return notes}
+/* QQ音乐 */
+function qqCookieJar(){
+const jar={};for(const part of String(bindings.qq?.credential||"").split(";")){
+const i=part.indexOf("=");if(i>0)jar[part.slice(0,i).trim()]=part.slice(i+1).trim()}
+return jar}
+async function qqMusicu(module,method,param){
+const jar=qqCookieJar();
+const key=jar.qm_keyst||jar.qqmusic_key||"";
+const gtk=key?hash33(key):5381;
+const uin=+(bindings.qq?.uin||0);
+const body=JSON.stringify({comm:{ct:24,cv:0,format:"json",inCharset:"utf-8",
+outCharset:"utf-8",notice:0,platform:"yqq.json",needNewCode:1,uin,
+g_tk_new_20200303:gtk,g_tk:gtk},
+req_0:{module,method,param}});
+const d=await getJSON("https://u.y.qq.com/cgi-bin/musicu.fcg",
+{method:"POST",headers:{...QQ_H,"Content-Type":"application/json",...credHeader("qq")},body});
+return d.req_0||{code:-1}}
+function mapQqSyncSong(s){
+const mid=s.mid||s.songmid||"";
+const albumMid=s.album?.mid||s.albummid||"";
+const vip=s.pay?.payplay===1;
+return{platform:"qq",id:mid,songId:s.id||s.songId||s.songid||"",
+mediaMid:s.media_mid||s.strMediaMid||"",
+name:s.name||s.title||s.songname||"",
+artist:(s.singer||[]).map(a=>a.name).join(" / ")||s.singername||"",
+album:s.album?.name||s.albumname||"",
+cover:albumMid?"https://y.gtimg.cn/music/photo_new/T002R300x300M000"+albumMid+".jpg":"",
+dur:s.interval||0,playable:true,vip,badge:vip?"VIP":"登录可播",note:""}}
+async function qqDissTracks(dirid,disstid,euin,limit){
+const out=[];let begin=0;
+while(out.length<(limit||1000)){
+const d=await qqMusicu("music.srfDissInfo.DissInfo","CgiGetDiss",
+{disstid:disstid||0,dirid:dirid||0,tag:true,song_begin:begin,song_num:100,
+userinfo:true,orderlist:true,onlysonglist:false,
+...(euin?{enc_host_uin:euin}:{})});
+const list=d.data?.songlist||[];
+if(!list.length)break;
+out.push(...list.map(mapQqSyncSong).filter(t=>t.id));
+begin+=list.length;
+if(list.length<100)break}
+return out}
+async function syncQq(){
+const notes=[];const st=syncState.qq=syncState.qq||{};
+const uin=bindings.qq.uin;
+let euin=st.euin||"",nick="",avatar="";
+try{
+const gtk=hash33(qqCookieJar().qm_keyst||qqCookieJar().qqmusic_key||"")||5381;
+const home=await getJSON(bust("https://c6.y.qq.com/rsc/fcgi-bin/fcg_get_profile_homepage.fcg"
++"?g_tk="+gtk+"&format=json&cid=205360838&loginUin="+uin+"&hostUin=0&userid="+uin+"&reqfrom=1"),
+{headers:{...QQ_H,...credHeader("qq")}});
+const cr=home.data?.creator;
+if(cr){euin=cr.encrypt_uin||euin;nick=cr.nick||"";avatar=cr.headurl||""}
+}catch(e){}
+let background="",displayId="";
+try{
+const hdr=await qqMusicu("music.UnifiedHomepage.UnifiedHomepageSrv","GetHomepageHeader",
+{uin:euin||String(uin),IsQueryTabDetail:1});
+const bi=hdr.data?.Info?.BaseInfo;
+if(bi){nick=bi.Name||nick;avatar=bi.BigAvatar||bi.Avatar||avatar;
+background=bi.BackgroundImage||"";euin=bi.EncryptedUin||euin;
+displayId=hdr.data?.Info?.ID||""}
+}catch(e){}
+if(euin)st.euin=euin;
+st.profile={nickname:nick||bindings.qq.nickname,avatar:httpsify(avatar),
+uid:String(uin),displayId:String(displayId||""),background:httpsify(background)};
+applyProfile("qq",st.profile);
+notes.push("资料："+st.profile.nickname+"（QQ "+uin+(displayId?" · ID "+displayId:"")+"）");
+notes.push(background?addWallFromSync("qq",background)
+:"QQ 主页没设自定义背景图，壁纸没同步");
+let playlists=[];
+for(const u of [+uin,String(uin),euin].filter(Boolean)){
+try{const d=await qqMusicu("music.musicasset.PlaylistBaseRead","GetPlaylistByUin",{uin:u});
+const list=d.data?.v_playlist||[];
+if(list.length){playlists=list;break}}catch(e){}}
+st.playlists=playlists.map(p=>({pid:"qq",
+id:String(p.tid||p.dirId||p.dirid||""),dirId:p.dirId||p.dirid||0,
+name:p.title||p.name||p.dissname||"QQ歌单",
+count:p.songnum||p.songNum||p.song_num||0,
+cover:httpsify(p.picurl||p.picUrl||p.cover||""),own:true}));
+try{
+const fav=await qqMusicu("music.musicasset.PlaylistFavRead","CgiGetPlaylistFavInfo",
+{uin:euin,offset:0,size:50});
+for(const p of fav.data?.v_list||[])
+st.playlists.push({pid:"qq",id:String(p.tid||""),dirId:0,
+name:p.title||p.name||"收藏歌单",count:p.songnum||0,
+cover:httpsify(p.picurl||p.cover||""),own:false});
+}catch(e){}
+notes.push("歌单 "+st.playlists.length+" 个");
+const liked=await qqDissTracks(201,0,euin,1000);
+if(liked.length){const m=mergeLiked("qq",liked);st.likedCount=liked.length;
+notes.push("我喜欢 "+liked.length+" 首（新增 "+m.added+"）")}
+else notes.push("我喜欢没取到（可能为空或需真机验证接口）");
+try{
+const daily=await qqMusicu("music.srfDissInfo.aiDissInfo","uniform_get_Dissinfo",
+{dirid:202,enc_host_uin:euin,song_begin:0,song_num:30});
+const list=(daily.data?.songlist||[]).map(mapQqSyncSong).filter(t=>t.id);
+if(list.length){st.daily=list;notes.push("每日30首 "+list.length+" 首")}
+}catch(e){}
+notes.push("QQ 最近播放/听歌排行没有公开接口，梦境用本地记录");
+st.notes=notes;st.at=Date.now();saveSync();return notes}
+/* 酷狗 */
+const KG_AND_SALT="OIlwieks28dk2k092lksi2UIkp";
+async function kgGateway(path,router,body,extra){
+const b=bindings.kugou;const id=kgIdentity();
+const tries=syncState.kugou?.kgAppid===1005
+?[[1005,20489,KG_AND_SALT],[1014,1000,KG_SALT]]
+:[[1014,1000,KG_SALT],[1005,20489,KG_AND_SALT]];
+let last=null;
+for(const [appid,clientver,salt] of tries){
+const p={appid,clientver,srcappid:2919,dfid:id.dfid,mid:id.mid,uuid:id.mid,
+userid:b?.userid||0,token:b?.credential||"",clienttime:Date.now(),...(extra||{})};
+const bodyStr=JSON.stringify(body||{});
+p.signature=md5hex(salt+Object.keys(p).sort().map(k=>k+"="+p[k]).join("")+bodyStr+salt);
+const headers={"Content-Type":"application/json",mid:id.mid,dfid:id.dfid,
+clienttime:String(p.clienttime)};
+if(router)headers["x-router"]=router;
+try{
+const d=await getJSON("https://gateway.kugou.com"+path+"?"+new URLSearchParams(p),
+{method:"POST",headers,body:bodyStr});
+last=d;
+if(d.error_code===0||d.status===1){
+syncState.kugou=syncState.kugou||{};syncState.kugou.kgAppid=appid;return d}
+if(d.error_code!==20010&&d.error_code!==20006)return d;
+}catch(e){last={error_code:-1,msg:String(e.message||e)}}}
+return last||{error_code:-1}}
+function mapKgSyncSong(s){
+const dur=s.duration||s.time_length||(s.timelen>10000?s.timelen/1000:s.timelen)||0;
+const t=mapKugouSong({FileHash:s.hash||s.FileHash,SongName:s.name||s.songname||s.SongName,
+SingerName:s.author||s.author_name||s.singername||s.SingerName,
+AlbumName:s.album_name||s.AlbumName,Image:s.album_img||s.img||s.pic||s.Image||s.sizable_cover,
+Duration:dur,album_audio_id:s.album_audio_id||s.mixsongid,
+Privilege:s.privilege??s.Privilege??0});
+t.albumId=s.album_id||s.AlbumID||"";t.mixsongid=s.mixsongid||s.album_audio_id||"";
+t.fileid=s.fileid||s.file_id||"";
+return t}
+async function kgListTracks(listid,limit){
+const out=[];let page=1;
+while(out.length<(limit||1000)){
+const d=await kgGateway("/v4/get_list_all_file","cloudlist.service.kugou.com",
+{listid,userid:+bindings.kugou.userid,token:bindings.kugou.credential,
+area_code:1,show_relate_goods:0,pagesize:100,allplatform:1,show_cover:1,type:0,page});
+const list=d.data?.info||d.data?.list||d.data?.songs||[];
+if(!list.length)break;
+out.push(...list.map(mapKgSyncSong).filter(t=>t.id));
+if(list.length<100)break;page++}
+return out}
+async function syncKugouLikedOnly(){
+const st=syncState.kugou=syncState.kugou||{};
+const tracks=await kgListTracks(st.likedListId||2,1000);
+st.fileIds={};for(const t of tracks)if(t.fileid)st.fileIds[t.id]=t.fileid;
+return tracks}
+async function syncKugou(){
+const notes=[];const st=syncState.kugou=syncState.kugou||{};
+let nick=bindings.kugou.nickname||"酷狗账号";
+try{nick=decodeURIComponent(nick.replace(/%u([0-9a-f]{4})/gi,
+(m,h)=>String.fromCharCode(parseInt(h,16))))}catch(e){}
+st.profile={nickname:nick,avatar:httpsify(bindings.kugou.avatar||""),
+uid:String(bindings.kugou.userid||"")};
+applyProfile("kugou",st.profile);
+notes.push("资料："+nick+"（ID "+st.profile.uid+"）");
+notes.push("酷狗个人背景图没有公开接口，壁纸同步做不到");
+const all=await kgGateway("/v7/get_all_list","cloudlist.service.kugou.com",
+{userid:+bindings.kugou.userid,token:bindings.kugou.credential,
+total_ver:979,type:2,page:1,pagesize:500},{plat:1});
+if(all.error_code===20010||all.error_code===20006)
+throw new Error("酷狗 token 没被网关认（"+all.error_code+"），可能要重新扫码或换 appid 绑定，真机验证");
+const list=all.data?.info||all.data?.list||[];
+st.playlists=list.map(p=>({pid:"kugou",
+id:String(p.listid||p.global_collection_id||""),
+name:p.name||"酷狗歌单",count:p.songcount||p.count||0,
+cover:httpsify(String(p.pic||"").replace("{size}","240")),
+own:String(p.list_create_userid||bindings.kugou.userid)===String(bindings.kugou.userid)}));
+notes.push("歌单 "+st.playlists.length+" 个");
+const likedPl=list.find(p=>/我喜欢/.test(p.name||""))||list.find(p=>+p.listid===2);
+st.likedListId=likedPl?(likedPl.listid||2):2;
+const liked=await syncKugouLikedOnly();
+if(liked.length){const m=mergeLiked("kugou",liked);st.likedCount=liked.length;
+notes.push("我喜欢 "+liked.length+" 首（新增 "+m.added+"）")}
+else notes.push("我喜欢没取到（可能为空）");
+try{
+const daily=await kgGateway("/everyday_song_recommend","everydayrec.service.kugou.com",
+{platform:"android",userid:+bindings.kugou.userid});
+const songs=daily.data?.song_list||[];
+if(songs.length){st.daily=songs.map(mapKgSyncSong).filter(t=>t.id);
+notes.push("每日推荐 "+st.daily.length+" 首")}
+}catch(e){}
+try{
+const hist=await kgGateway("/playhistory/v1/get_songs",null,
+{token:bindings.kugou.credential,userid:+bindings.kugou.userid,
+source_classify:"app",to_subdivide_sr:1});
+const songs=hist.data?.songs||hist.data?.info||hist.data?.list||[];
+if(songs.length){st.recent=songs.map(mapKgSyncSong).filter(t=>t.id);
+notes.push("最近播放 "+st.recent.length+" 首")}
+}catch(e){}
+st.notes=notes;st.at=Date.now();saveSync();return notes}
+const SYNCERS={netease:syncNetease,qq:syncQq,kugou:syncKugou};
+let syncing={};
+async function syncPlatform(pid,opts){
+opts=opts||{};
+if(!SYNCERS[pid]){if(opts.announce)toast(pname(pid)+"还没接扫码登录，数据同步不了");return}
+if(!bindings[pid])return;
+if(syncing[pid])return;syncing[pid]=true;
+try{
+/* 先重试没写回去的红心 */
+const mine=pendingWrites.filter(w=>w.pid===pid);
+for(const w of mine){
+try{await writeBack(pid,w.track,w.liked);
+pendingWrites=pendingWrites.filter(x=>x!==w)}catch(e){}}
+store.set("pendingWrites",pendingWrites);
+const notes=await SYNCERS[pid]();
+if(opts.announce)toast(pname(pid)+"同步好了："+notes[0]);
+if(currentView==="me")renderMe();
+if($("#settingsPage").classList.contains("open")&&setView==="account")
+renderSetSub("account");
+}catch(e){
+syncState[pid]=syncState[pid]||{};
+syncState[pid].notes=["同步失败："+(e.message||e)+"（需真机扫码验证）"];
+syncState[pid].at=Date.now();saveSync();
+if(opts.announce)toast(pname(pid)+"同步没成功："+(e.message||e));
+if($("#settingsPage").classList.contains("open")&&setView==="account")
+renderSetSub("account");
+}finally{syncing[pid]=false}}
+async function syncAllBound(announce){
+for(const pid of Object.keys(SYNCERS))if(bindings[pid])
+await syncPlatform(pid,{announce});
+if(announce)toast("同步完成，去「我的」看歌单和收藏")}
+/* 触发：绑定后立刻同步；进 App 时超过 6 小时没同步就静默同步 */
+const _bindPlatform0=bindPlatform;
+bindPlatform=function(id,nickname,extra){
+_bindPlatform0(id,nickname,extra);
+setTimeout(()=>syncPlatform(id,{announce:true}),600)};
+const _enterApp0=enterApp;
+enterApp=function(){_enterApp0();
+const stale=Object.keys(SYNCERS).some(pid=>bindings[pid]
+&&Date.now()-(syncState[pid]?.at||0)>6*3600*1000);
+if(stale)setTimeout(()=>syncAllBound(false),1200)};
+/* ---------- 我的页：真实头像/昵称/ID + 同步歌单 ---------- */
+const _renderMeSync=renderMe;
+renderMe=function(){
+_renderMeSync();
+const prim=primaryProfile();
+const card=$("#loginCard");
+if(card&&auth&&prim){
+const ava=card.querySelector(".ava");
+if(ava&&prim.b.avatar)ava.innerHTML=`<img src="${esc(prim.b.avatar)}" alt="" onerror="this.remove()">`;
+const lt=card.querySelector(".lt"),ls=card.querySelector(".ls");
+if(lt&&prim.b.nickname)lt.textContent=prim.b.nickname;
+if(ls){const boundN=QR_PLATFORMS.filter(p=>bindings[p.id]).length;
+const idTxt=prim.b.displayId||prim.b.uid;
+ls.textContent=prim.p.name+" · 已绑定 "+boundN+"/5 个平台"+(idTxt?" · ID "+idTxt:"")}}
+const allPl=[];
+for(const pid of Object.keys(SYNCERS))
+for(const p of syncState[pid]?.playlists||[])
+if(p.specialType!==5&&p.dirId!==201)allPl.push(p);
+if(allPl.length&&settings.secMyPlaylists){
+const sec=document.createElement("div");
+sec.innerHTML=`<div class="grouplabel">同步的歌单</div>
+<div class="card plistcard">${allPl.map((p,i)=>`
+<div class="syncpl" data-syncpl="${i}">
+${p.cover?`<img src="${esc(p.cover)}" onerror="this.style.visibility='hidden'">`:""}
+<div style="flex:1;min-width:0"><div class="sp-t">${esc(p.name)}</div>
+<div class="sp-s">${esc(pname(p.pid))} · ${p.count||0} 首${p.own?"":" · 收藏的"}</div></div>
+<div class="chev">${IC.chevR}</div></div>`).join("")}</div>`;
+$("#main").appendChild(sec);
+sec.querySelectorAll("[data-syncpl]").forEach(el=>el.onclick=()=>{
+const p=allPl[+el.dataset.syncpl];
+openSongList(p.name,pname(p.pid)+"同步歌单 · "+(p.count||0)+" 首",async()=>{
+if(p.pid==="netease"){
+const det=await neGet("/api/v6/playlist/detail?id="+p.id+"&n=1000");
+return (det.playlist?.tracks||[]).map(s=>mapNeteaseSong(s))}
+if(p.pid==="qq")return qqDissTracks(p.dirId||0,+p.id||0,syncState.qq?.euin,1000);
+if(p.pid==="kugou")return kgListTracks(+p.id||p.id,1000);
+return[]})})}};
+/* 每日推荐/最近播放/听歌排行优先用同步数据，标注来源 */
+const _subDaily0=subDaily;
+subDaily=function(){
+const parts=[];
+for(const pid of ["netease","qq","kugou"])
+if(syncState[pid]?.daily?.length)
+parts.push([pid,syncState[pid].daily]);
+if(!parts.length)return _subDaily0();
+showSub("sub:daily","每日推荐",
+`<div class="subnote">${parts.map(([pid,l])=>pname(pid)+" "+l.length+" 首").join(" · ")}（登录同步）</div><div id="subList"></div>`);
+renderList(parts.flatMap(([,l])=>l),"暂时没有推荐歌曲",$("#subList"))};
+const _subRecent0=subRecent;
+subRecent=function(){
+const kg=syncState.kugou?.recent||[];
+if(!kg.length)return _subRecent0();
+showSub("sub:recent","最近播放",
+`<div class="subnote">酷狗最近播放 ${kg.length} 首（登录同步）· 本机记录 ${recent.length} 首</div><div id="subList"></div>`);
+renderList([...kg,...recent.filter(r=>!kg.some(k=>k.platform===r.platform&&k.id===r.id))],
+"还没有播放记录",$("#subList"))};
+const _subRank0=subRank;
+subRank=function(){
+const ne=syncState.netease?.rank||[];
+if(!ne.length)return _subRank0();
+showSub("sub:rank","听歌排行",
+`<div class="subnote">网易云听歌排行（登录同步）· 共 ${ne.length} 首</div><div id="subList"></div>`);
+renderList(ne.map(x=>x.track),"还没有排行",$("#subList"));
+document.querySelectorAll("#subList .row").forEach((el,i)=>{
+const sub=el.querySelector(".sub");
+if(sub&&ne[i].n)sub.textContent="播了 "+ne[i].n+" 次 · "+sub.textContent})};
+/* ---------- 设置：删「完成」，返回/下滑关闭；账号页加同步 ---------- */
+const _renderSetMain0=renderSetMain;
+renderSetMain=function(){
+_renderSetMain0();
+const back=$("#setBack");
+back.style.display="flex";back.innerHTML=IC.back+"关闭";
+const prim=primaryProfile();
+const ava=document.querySelector(".sacct .sava");
+if(ava&&auth&&prim?.b.avatar)
+ava.innerHTML=`<img src="${esc(prim.b.avatar)}" alt="" onerror="this.remove()">`;
+const st1=document.querySelector(".sacct .st1");
+if(st1&&auth&&prim?.b.nickname)st1.textContent=prim.b.nickname};
+$("#setBack").onclick=()=>{
+if(setView==="main")closeSettings();
+else if(setView==="disclaimer")renderSetSub("about");
+else renderSetMain()};
+let setTouchY=null;
+$("#settingsPage").addEventListener("touchstart",e=>{
+if($("#setSheet").scrollTop<=0)setTouchY=e.touches[0].clientY},{passive:true});
+$("#settingsPage").addEventListener("touchmove",e=>{
+if(setTouchY!=null&&e.touches[0].clientY-setTouchY>110){
+setTouchY=null;closeSettings()}},{passive:true});
+$("#settingsPage").addEventListener("touchend",()=>{setTouchY=null},{passive:true});
+const _renderSetSub0=renderSetSub;
+renderSetSub=function(id){
+_renderSetSub0(id);
+if(id!=="account")return;
+const B=$("#setBody");
+const rows=QR_PLATFORMS.map(p=>{
+const b=bindings[p.id],st=syncState[p.id];
+let line;
+if(!SYNCERS[p.id])line=p.id==="soda"
+?"汽水扫码需官方登记，没接通，数据同步不了"
+:"波点扫码需签名协议，没接通，数据同步不了";
+else if(!b)line="绑定后自动同步资料、歌单、我喜欢、每日推荐、壁纸";
+else if(st?.notes?.length)line=(st.at?new Date(st.at).toLocaleString("zh-CN",
+{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+" 同步：":"")
++st.notes.join("\n");
+else line="已绑定，还没同步过";
+return `<div class="syncstat"><b>${esc(p.name)}</b>${b&&b.nickname?" · "+esc(b.nickname):""}${b&&(b.displayId||b.uid)?" · ID "+esc(b.displayId||b.uid):""}\n${esc(line)}</div>`}).join("");
+const sec=document.createElement("div");
+sec.innerHTML=`<div class="grouplabel">数据同步</div>
+<div class="sgroup" style="padding:10px 0">${rows}
+<div style="padding:6px 18px 12px;display:flex;gap:10px;flex-wrap:wrap">
+<button class="plainbtn" id="syncNowBtn" type="button">立即同步全部</button></div></div>
+<div class="snote">梦境里点红心会回写到对应平台的「我喜欢」；平台的喜欢、歌单、头像昵称、背景壁纸会拉进梦境。同步失败的红心会排队，下次同步自动重试。</div>`;
+B.appendChild(sec);
+const btn=$("#syncNowBtn");
+if(btn)btn.onclick=async()=>{btn.textContent="同步中…";btn.disabled=true;
+await syncAllBound(true);
+if(setView==="account")renderSetSub("account")}};
 })();
 
 </script></body></html>
