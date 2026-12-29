@@ -1,0 +1,46 @@
+name: build-ipa
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore app icon
+        run: |
+          if [ ! -f Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png ] && [ -f tools/icon-1024.png.b64 ]; then
+            base64 -D -i tools/icon-1024.png.b64 -o Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+          fi
+          test -f Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png || swift tools/make_icon.swift Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build unsigned app
+        run: |
+          xcodebuild -project Reverie.xcodeproj -scheme Reverie \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Reverie.app Payload/
+          zip -r Reverie.ipa Payload
+          ls -lh Reverie.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reverie-ipa
+          path: Reverie.ipa
+      - name: Publish release with IPA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" Reverie.ipa \
+            --title "Reverie build ${{ github.run_number }}" \
+            --notes "Unsigned IPA. Sign with your own certificate (e.g. 全能签) before installing."
