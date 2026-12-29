@@ -4129,7 +4129,7 @@ async function pollQr(){
       store.set("bindings",bindings);
       if(!auth){auth={type:"user",nickname:bindings.netease.nickname,phoneTail:""};
         store.set("auth",auth)}
-      enterApp();toast("网易云绑好了")}
+      enterApp();toast("网易云绑好了");setTimeout(()=>window.__reverieSync&&window.__reverieSync("netease",{announce:true}),600)}
   }catch(e){/* 网络抖动，下一轮再查 */}}
 /* ---- 酷狗 / QQ 真二维码（2026-12-30 实测取码+轮询通；真人扫码完成步待真机验证） ---- */
 let qrExtra={};
@@ -4923,6 +4923,7 @@ if(opts.announce)toast(pname(pid)+"同步没成功："+(e.message||e));
 if($("#settingsPage").classList.contains("open")&&setView==="account")
 renderSetSub("account");
 }finally{syncing[pid]=false}}
+window.__reverieSync=syncPlatform;
 async function syncAllBound(announce){
 for(const pid of Object.keys(SYNCERS))if(bindings[pid])
 await syncPlatform(pid,{announce});
