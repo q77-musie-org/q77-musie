@@ -25,7 +25,9 @@ targets:
           NSAllowsArbitraryLoads: true
         UIBackgroundModes:
           - audio
-        UIApplicationSceneManifest: {UIApplicationSupportsMultipleScenes: false}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations: {UIWindowSceneSessionRoleApplication: [{UISceneConfigurationName: Default Configuration, UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate}]}
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.q77.tinglan
@@ -35,4 +37,3 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
         CODE_SIGNING_ALLOWED: "NO"
-        CODE_SIGNING_REQUIRED: "NO"
