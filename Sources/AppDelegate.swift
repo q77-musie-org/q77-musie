@@ -9,7 +9,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        let window = UIWindow(frame: UIScreen.main.bounds)
+        let window = UIWindow(frame: UIScreen.main.bounds); window.backgroundColor = .white
         window.rootViewController = WebViewController()
         window.makeKeyAndVisible()
         self.window = window
@@ -25,7 +25,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(red: 0.08, green: 0.06, blue: 0.14, alpha: 1)
+        view.backgroundColor = .white
 
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
@@ -35,14 +35,14 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
         config.userContentController.add(self, name: "nativeFetch")
 
         webView = WKWebView(frame: view.bounds, configuration: config)
-        webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        webView.isOpaque = false
-        webView.backgroundColor = .clear
-        webView.scrollView.backgroundColor = .clear
-        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.translatesAutoresizingMaskIntoConstraints = false
+        webView.isOpaque = true
+        webView.backgroundColor = .white
+        webView.scrollView.backgroundColor = .white
+        webView.scrollView.contentInsetAdjustmentBehavior = .never; webView.scrollView.showsVerticalScrollIndicator = false
         webView.customUserAgent =
             "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
-        view.addSubview(webView)
+        view.addSubview(webView); NSLayoutConstraint.activate([webView.topAnchor.constraint(equalTo: view.topAnchor), webView.leadingAnchor.constraint(equalTo: view.leadingAnchor), webView.trailingAnchor.constraint(equalTo: view.trailingAnchor), webView.bottomAnchor.constraint(equalTo: view.bottomAnchor)])
 
         var req = URLRequest(url: remoteURL)
         req.cachePolicy = .reloadIgnoringLocalCacheData
@@ -129,5 +129,5 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
         }.resume()
     }
 
-    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    override var preferredStatusBarStyle: UIStatusBarStyle { .darkContent }
 }
