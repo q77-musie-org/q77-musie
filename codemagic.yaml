@@ -1,0 +1,33 @@
+workflows:
+  reverie-ipa:
+    name: Reverie IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Restore app icon
+        script: |
+          if [ ! -f Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png ] && [ -f tools/icon-1024.png.b64 ]; then
+            base64 -D -i tools/icon-1024.png.b64 -o Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+          fi
+          test -f Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png || swift tools/make_icon.swift Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate project
+        script: xcodegen generate
+      - name: Build unsigned app
+        script: |
+          xcodebuild -project Reverie.xcodeproj -scheme Reverie \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Reverie.app Payload/
+          zip -r Reverie.ipa Payload
+          ls -lh Reverie.ipa
+    artifacts:
+      - Reverie.ipa
