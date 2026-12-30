@@ -4109,7 +4109,7 @@ async function startQr(){
     qrKey=d.unikey;
     drawQr("https://music.163.com/login?codekey="+qrKey,false);
     $("#qrState").textContent="等你扫码…";
-    qrTimer=setInterval(pollQr,2200);
+    qrTimer=setInterval(pollQr,3500);
   }catch(e){
     drawQr(null,true);
     $("#qrState").textContent=window.webkit?.messageHandlers?.nativeFetch
@@ -4122,7 +4122,7 @@ async function pollQr(){
   try{
     const d=await rawJSON("https://music.163.com/api/login/qrcode/client/login?type=1&key="+qrKey+"&t="+Date.now());
     $("#qrState").textContent="状态码："+d.code;if(d.code===802)$("#qrState").textContent="扫到了，在网易云里点确认。（"+d.code+"）";
-    else if(d.code===800){stopQrPoll();$("#qrState").textContent="二维码过期了，正在换新的…（"+d.code+"）";startQr()}
+    else if(d.code===8821){stopQrPoll();$("#qrState").textContent="请求太频繁（"+d.code+"），5秒后重试…";setTimeout(()=>{if(qrPlat==="netease"&&qrKey){pollQr();qrTimer=setInterval(pollQr,3500)}},5000)}else if(d.code===800){stopQrPoll();$("#qrState").textContent="二维码过期了，正在换新的…（"+d.code+"）";startQr()}
     else if(d.code===803){stopQrPoll();$("#qrState").textContent="确认成功，正在进入…（"+d.code+"）";
       /* 凭证只存本地，绝不外发 */
       bindings.netease={boundAt:Date.now(),nickname:d.nickname||"网易云账号",credential:d.cookie||""};
