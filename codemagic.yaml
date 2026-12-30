@@ -25,6 +25,12 @@ workflows:
             build
       - name: Package IPA
         script: |
+          cp Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png build/Build/Products/Release-iphoneos/Reverie.app/AppIcon1024.png
+          /usr/libexec/PlistBuddy -c "Delete :CFBundleIcons" build/Build/Products/Release-iphoneos/Reverie.app/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons dict" build/Build/Products/Release-iphoneos/Reverie.app/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon dict" build/Build/Products/Release-iphoneos/Reverie.app/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles array" build/Build/Products/Release-iphoneos/Reverie.app/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles:0 string AppIcon1024" build/Build/Products/Release-iphoneos/Reverie.app/Info.plist
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/Reverie.app Payload/
           zip -r Reverie.ipa Payload
