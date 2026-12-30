@@ -142,7 +142,7 @@ input[type=range]:active::-webkit-slider-thumb{width:16px;height:16px;background
 #qr.dim canvas{opacity:.16}
 #qr .qrlogo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:19%;height:19%;border-radius:23%;object-fit:cover;background:#fff;box-shadow:0 0 0 6px #fff,0 2px 10px rgba(0,0,0,.18)}
 .qrwrap p{margin:clamp(20px,3.4dvh,36px) 0 5px;font-size:16px;color:#3a3a3e}
-#qrState{display:none}
+#qrState{font-size:12px;color:#888;min-height:18px;margin-top:6px;text-align:center}
 .qrwrap small{color:var(--sub);font-size:13.5px;line-height:1.65;display:block;margin:clamp(12px,2.2dvh,24px) auto 0;max-width:340px}
 .cancelbtn{display:block;margin:auto auto 0;border:0;background:none;color:#6e6e73;font-size:16px;cursor:pointer;min-height:44px;padding:26px 30px 8px}
 .pane{padding-top:clamp(14px,3dvh,34px);flex:1;display:flex;flex-direction:column}
@@ -4121,9 +4121,9 @@ async function pollQr(){
   if(!qrKey||qrPlat!=="netease")return stopQrPoll();
   try{
     const d=await rawJSON("https://music.163.com/api/login/qrcode/client/login?type=1&key="+qrKey+"&t="+Date.now());
-    if(d.code===802)$("#qrState").textContent="扫到了，在网易云里点确认。";
-    else if(d.code===800){stopQrPoll();$("#qrState").textContent="二维码过期了，正在换新的…";startQr()}
-    else if(d.code===803){stopQrPoll();$("#qrState").textContent="确认成功，正在进入…";
+    $("#qrState").textContent="状态码："+d.code;if(d.code===802)$("#qrState").textContent="扫到了，在网易云里点确认。（"+d.code+"）";
+    else if(d.code===800){stopQrPoll();$("#qrState").textContent="二维码过期了，正在换新的…（"+d.code+"）";startQr()}
+    else if(d.code===803){stopQrPoll();$("#qrState").textContent="确认成功，正在进入…（"+d.code+"）";
       /* 凭证只存本地，绝不外发 */
       bindings.netease={boundAt:Date.now(),nickname:d.nickname||"网易云账号",credential:d.cookie||""};
       store.set("bindings",bindings);
