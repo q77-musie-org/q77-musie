@@ -21,7 +21,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
     private var webView: WKWebView!
     // Cloud page (GitHub Pages). Updating docs/index.html updates the app
     // instantly — no reinstall needed. Falls back to the bundled copy offline.
-    private let remoteURL = URL(string: "https://rsv5wps4jd-a11y.github.io/q77-musie/")!
+    private let remoteURL = URL(string: "https://q77-musie-org.github.io/q77-musie/")!
 
     override func viewDidLoad() {
         super.viewDidLoad()
