@@ -27,6 +27,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        edgesForExtendedLayout = .all
+        extendedLayoutIncludesOpaqueBars = true
         view.backgroundColor = UIColor(red: 0.949, green: 0.949, blue: 0.957, alpha: 1)
 
         let config = WKWebViewConfiguration()
@@ -51,12 +53,26 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
         webView.scrollView.contentInsetAdjustmentBehavior = .never; webView.scrollView.showsVerticalScrollIndicator = false
         webView.customUserAgent =
             "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
-        view.addSubview(webView); NSLayoutConstraint.activate([webView.topAnchor.constraint(equalTo: view.topAnchor), webView.bottomAnchor.constraint(equalTo: view.bottomAnchor), webView.leadingAnchor.constraint(equalTo: view.leadingAnchor), webView.trailingAnchor.constraint(equalTo: view.trailingAnchor)])
+        webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(webView)
 
         var req = URLRequest(url: remoteURL)
         req.cachePolicy = .reloadIgnoringLocalCacheData
         req.timeoutInterval = 8
         webView.load(req)
+    }
+
+    // Full-bleed: the web view must extend under the status bar, otherwise
+    // a native-coloured band and a hard divider line show at the top.
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        if let w = view.window { view.frame = w.bounds }
+        webView?.frame = view.bounds
+    }
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if let w = view.window { w.frame = UIScreen.main.bounds; view.frame = w.bounds }
+        webView?.frame = view.bounds
     }
 
     // MARK: - nativeFetch bridge (v2)
