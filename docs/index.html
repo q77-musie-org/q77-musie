@@ -1303,6 +1303,10 @@ body.player-open::before{animation-play-state:paused}
 .fsheet{backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
 body.apple-player #full .cover{box-shadow:0 18px 44px rgba(0,0,0,.45);will-change:transform}
 #full{contain:layout paint}
+/* 背景炫光颜色跟封面走：流光层直接用封面图大模糊+高饱和 */
+#fullFlow{background-size:cover;background-position:center;
+ filter:blur(56px) saturate(190%) brightness(1.05)}
+body.bg-flow #fullFlow{opacity:.6}
 #full.closing{transition:transform .26s cubic-bezier(.32,.72,.24,1),opacity .26s ease;transform:translateX(-50%) translateY(102%)!important;opacity:.55}
 
 /* 2027-01-01 round2: pill only while sliding, ci/avatar toggle, light gray bg */
@@ -2649,12 +2653,16 @@ function refreshNavAvatar(t){
   const na=$("#navAvatar");
   if(na)na.title=document.body.classList.contains("nav-expanded")?"显示歌词":"展开导航 · "+pname(t.platform)}
 window.__refreshNavAvatar=refreshNavAvatar;
+function setPlayerBg(url){
+ const bg=url?`url(${JSON.stringify(url)})`:"";
+ const fb=$("#fullBg");if(fb)fb.style.backgroundImage=bg;
+ const ff=$("#fullFlow");if(ff)ff.style.backgroundImage=bg}
 function updateNow(t){
   $("#mCover").src=t.cover||"";$("#mName").textContent=t.name;
   $("#mSub").textContent=pname(t.platform)+" · "+t.artist;
   $("#fCover").src=t.cover||"";$("#fName").textContent=t.name;
   $("#fArtist").textContent=t.artist;$("#fPlat").textContent=pname(t.platform);
-  $("#fFav").innerHTML=IC.heart(isFav(t));$("#fFav").style.color=isFav(t)?"var(--red)":"";$("#fullBg").style.backgroundImage=t.cover?`url(${JSON.stringify(t.cover)})`:"";
+  $("#fFav").innerHTML=IC.heart(isFav(t));$("#fFav").style.color=isFav(t)?"var(--red)":"";setPlayerBg(t.cover);
   refreshNavAvatar(t);
   updateCapsule();
   document.querySelectorAll(".row").forEach(el=>{const v=viewList[+el.dataset.i];
@@ -3087,14 +3095,14 @@ if(!settings.dynamicCover)return;
 const key=trackKey(t);
 if(imgCache[key]){if(queue[qi]===t&&imgCache[key]!==t.cover){
 $("#fCover").src=imgCache[key];
-$("#fullBg").style.backgroundImage=`url(${JSON.stringify(imgCache[key])})`}return}
+setPlayerBg(imgCache[key])}return}
 try{const q=encodeURIComponent(t.name+" "+(t.artist||"").split("/")[0].trim());
 const d=await getJSON("https://itunes.apple.com/search?term="+q+"&entity=song&limit=3&country=CN");
 const hit=(d.results||[])[0];
 if(hit&&hit.artworkUrl100){const big=hit.artworkUrl100.replace("100x100","600x600");
 imgCache[key]=big;try{store.set("imgCache",imgCache)}catch(e){}
 if(queue[qi]===t){$("#fCover").src=big;
-$("#fullBg").style.backgroundImage=`url(${JSON.stringify(big)})`}}}catch(e){}}
+setPlayerBg(big)}}}catch(e){}}
 /* 锁屏/系统播放器 */
 function syncMediaSession(t){
 if(!("mediaSession" in navigator))return;
