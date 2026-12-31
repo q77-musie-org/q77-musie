@@ -2258,7 +2258,7 @@ const SET_ITEMS=[
  {id:"playerStyle",icon:"play",color:"#c22a35",label:"播放器与歌单风格",kw:"播放器 歌单 风格 迷你 密度 封面 进度条 列表"},
  {id:"general",icon:"gear",color:"#5b5b63",label:"通用",kw:"通用 启动页 常亮 震动 最近播放 徽标 恢复默认"},
  {id:"storage",icon:"drive",color:"#c2620a",label:"存储空间",kw:"存储 空间 缓存 清理 占用 收藏"},
- {id:"about",icon:"info",color:"#5b5b63",label:"关于",val:"1.0.1",kw:"关于 版本 reverie 梦境 说明 隐私"}];
+ {id:"about",icon:"info",color:"#5b5b63",label:"关于",val:"1.0.2",kw:"关于 版本 reverie 梦境 说明 隐私"}];
 function sRowHTML(it){
  if(it.id==="account"){
   const n=typeof QR_PLATFORMS!=="undefined"?QR_PLATFORMS.filter(p=>bindings[p.id]).length:0;
@@ -2489,7 +2489,7 @@ function renderSetSub(id){setView=id;
      <div class="aboutSub">随心而听的第三方聚合音乐客户端</div></div>
     <div class="sgroup">
      <div class="srow static"><div class="slabel">作者</div><div class="sval">祝枝寒</div></div>
-     <div class="srow static"><div class="slabel">当前版本</div><div class="sval">1.0.1</div></div>
+     <div class="srow static"><div class="slabel">当前版本</div><div class="sval">1.0.2</div></div>
      <div class="srow" id="setCheckUpdate"><div class="slabel">检查更新<small id="updateNote">云端内容每次打开自动更新</small></div><div class="schev">${IC.chevR}</div></div>
      <div class="srow" id="setContact"><div class="slabel">联系我</div><div class="sval">thw56279817@gmail.com</div><div class="schev">${IC.chevR}</div></div>
      <div class="srow" id="setRepo"><div class="slabel">仓库</div><div class="sval">GitHub · q77-musie</div><div class="schev">${IC.chevR}</div></div>
@@ -2506,10 +2506,10 @@ function renderSetSub(id){setView=id;
       const note=$("#updateNote");note.textContent="正在检查…";
       try{const d=await getJSON("https://api.github.com/repos/rsv5wps4jd-a11y/q77-musie/releases/latest");
         const tag=String(d.tag_name||"").replace(/^v/,"");
-        note.textContent=tag&&tag!=="1.0.1"
+        note.textContent=tag&&tag!=="1.0.2"
           ?"发现新版本 "+tag+"，去仓库下载；云端内容每次打开自动更新"
-          :"已是最新版本 1.0.1，云端内容每次打开自动更新";
-      }catch(e){note.textContent="没查到发布版本（仓库可能还没发版）；云端内容每次打开自动更新，当前 1.0.1"}};
+          :"已是最新版本 1.0.2，云端内容每次打开自动更新";
+      }catch(e){note.textContent="没查到发布版本（仓库可能还没发版）；云端内容每次打开自动更新，当前 1.0.2"}};
   }
   else if(id==="disclaimer"){
     $("#setTitle").textContent="免责声明";
@@ -4090,7 +4090,7 @@ function drawQr(text,dim){
   for(let r=0;r<n;r++)for(let col=0;col<n;col++)
     if(m[r][col])x.fillRect(Math.floor(col*cell),Math.floor(r*cell),Math.ceil(cell),Math.ceil(cell))}
 function stopQrPoll(){clearInterval(qrTimer);qrTimer=null}
-async function startQr(){
+/* NetEase: official login page in the shell (1.0.2+), no more QR polling.    The shell opens https://music.163.com/#/login and returns MUSIC_U. */ async function startNeteaseOfficial(){   $("#qrHead").textContent="网易云官方登录";   $("#qrTip").textContent="将在 App 内打开网易云官方登录页";   drawQr(null,true);   const handler=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.nativeLogin;   if(!handler){ $("#qrState").textContent="当前壳不支持官方登录，请更新到 1.0.2 后重试"; return; }   $("#qrState").textContent="正在打开官方登录页…";   try{     const text=await new Promise((resolve,reject)=>{       const id="__nativeLogin"+Date.now();       const timer=setTimeout(()=>{ delete window[id]; reject(new Error("timeout")); },10*60*1000);       window[id]=(ok,t)=>{ clearTimeout(timer); delete window[id]; ok?resolve(t):reject(new Error(t||"cancelled")); };       handler.postMessage({id:id,url:"https://music.163.com/#/login"});     });     const data=JSON.parse(text);     const cookie=data.cookie||(data.musicU?("MUSIC_U="+data.musicU):"");     if(!cookie||cookie.indexOf("MUSIC_U=")<0) throw new Error("no MUSIC_U");     let nick="网易云账号";     try{       const d=await getJSON("https://music.163.com/api/nuser/account/get",{headers:{"Cookie":cookie,"Referer":"https://music.163.com/"}});       nick=(d&&d.profile&&d.profile.nickname)||nick;     }catch(e){}     bindPlatform("netease",nick,{credential:cookie,via:"official"});   }catch(e){     $("#qrState").textContent=(e&&e.message==="cancelled")?"已取消官方登录，点刷新可重试":"官方登录未完成，点刷新可重试";   } } async function startQr(){
   stopQrPoll();
   const p=QR_PLATFORMS.find(x=>x.id===qrPlat);
   const ql=$("#qrLogo");ql.src=p.icon;ql.alt=p.name;
@@ -4099,7 +4099,7 @@ async function startQr(){
   if(!p.live){drawQr(null,true);
     $("#qrState").textContent=p.why+"换个已接通扫码的平台先绑。";
     return}
-  if(qrPlat==="kugou")return startQrKugou();
+  if(qrPlat==="netease") return startNeteaseOfficial(); if(qrPlat==="kugou") return startQrKugou();
   if(qrPlat==="qq")return startQrQq();
   
   $("#qrState").textContent="正在生成二维码…";drawQr(null,true);
