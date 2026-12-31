@@ -3232,6 +3232,10 @@ function playerBottomAction(id){
 /* 面板 */
 function openSheet(id){document.querySelectorAll(".fsheet").forEach(s=>s.classList.toggle("open",s.id===id))}
 function closeSheets(){document.querySelectorAll(".fsheet").forEach(s=>s.classList.remove("open"))}
+/* 弹窗点任意空白处关闭（面板内按钮/歌曲照常点） */
+document.addEventListener("pointerdown",e=>{
+ const open=document.querySelector(".fsheet.open");
+ if(open&&!e.target.closest(".fsheet"))closeSheets()},true);
 function openQualitySheet(){const t=queue[qi];if(!t)return toast("先选一首歌");
  const tiers=TIERS[t.platform]||TIERS.netease;
  $("#qualitySheet").innerHTML=`<div class="grab2"></div><h3>音质 · ${esc(pname(t.platform))}</h3>
