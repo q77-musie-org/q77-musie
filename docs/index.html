@@ -1320,6 +1320,9 @@ body.apple-player #full .fbottom,body.apple-player #full .grab{order:initial}
 #full .fbottom{height:232px;flex:none;display:flex;flex-direction:column;justify-content:flex-end}
 #full .volrow{display:flex;visibility:hidden}
 body.apple-player #full .volrow{visibility:visible}
+#full .fstage{overflow:hidden;min-height:0}
+body.apple-player #full .cover{width:min(84vw,40svh,380px)}
+#full .cover{width:min(63vw,36svh,300px)}
 #full.closing{transition:transform .26s cubic-bezier(.32,.72,.24,1),opacity .26s ease;transform:translateX(-50%) translateY(102%)!important;opacity:.55}
 
 /* 2027-01-01 round2: pill only while sliding, ci/avatar toggle, light gray bg */
@@ -3249,6 +3252,22 @@ function closeSheets(){document.querySelectorAll(".fsheet").forEach(s=>s.classLi
 document.addEventListener("pointerdown",e=>{
  const open=document.querySelector(".fsheet.open");
  if(open&&!e.target.closest(".fsheet"))closeSheets()},true);
+/* 左侧边缘右滑返回：弹窗>播放页>设置>子页面 */
+(()=>{let sx=0,sy=0,edge=false;
+ document.addEventListener("touchstart",e=>{const t=e.touches[0];
+  edge=t.clientX<28;sx=t.clientX;sy=t.clientY},{passive:true});
+ document.addEventListener("touchend",e=>{if(!edge)return;edge=false;
+  const t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);
+  if(dx<70||dy>60)return;
+  if(document.querySelector(".fsheet.open"))return closeSheets();
+  const full=$("#full");if(full&&full.classList.contains("open"))return closePlayer();
+  const sp=$("#settingsPage");
+  if(sp&&sp.classList.contains("open")){
+   const b=$("#setBack");
+   if(b&&b.style.display!=="none"&&b.offsetParent!==null)return b.click();
+   return closeSettings()}
+  const sb=$("#subBack");if(sb)return sb.click();
+ },{passive:true})})();
 function openQualitySheet(){const t=queue[qi];if(!t)return toast("先选一首歌");
  const tiers=TIERS[t.platform]||TIERS.netease;
  $("#qualitySheet").innerHTML=`<div class="grab2"></div><h3>音质 · ${esc(pname(t.platform))}</h3>
