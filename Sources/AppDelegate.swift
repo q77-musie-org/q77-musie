@@ -9,23 +9,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     ) -> Bool { true }
 }
 
-// Info.plist declares this scene delegate; it must exist and own the
-// full-screen window, otherwise the window is inset below the status
-// bar and a native-coloured band occludes the top of the page.
-final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
-    var window: UIWindow?
-    func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
-               options connectionOptions: UIScene.ConnectionOptions) {
-        guard let ws = scene as? UIWindowScene else { return }
-        let w = UIWindow(windowScene: ws)
-        w.frame = ws.coordinateSpace.bounds
-        w.backgroundColor = UIColor(red: 0.949, green: 0.949, blue: 0.957, alpha: 1)
-        w.rootViewController = WebViewController()
-        w.makeKeyAndVisible()
-        window = w
-    }
-}
-
 final class WebViewController: UIViewController, WKScriptMessageHandler {
     private var webView: WKWebView!
     private var chromeDark = false
@@ -53,6 +36,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
         config.userContentController.add(self, name: "nativeLogin")
         // Chrome bridge: player page asks for dark status-bar area.
         config.userContentController.add(self, name: "nativeChrome")
+        config.userContentController.add(self, name: "nativeOpen")
 
         webView = WKWebView(frame: view.bounds, configuration: config)
         webView.translatesAutoresizingMaskIntoConstraints = false
@@ -102,6 +86,18 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
 
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {
+        if message.name == "nativeOpen" {
+            // Open externally (e.g. Gmail compose); fall back to web URL.
+            let body = message.body as? [String: Any]
+            if let u = (body?["url"] as? String).flatMap(URL.init(string:)) {
+                UIApplication.shared.open(u, options: [:]) { ok in
+                    if !ok, let f = (body?["fallback"] as? String).flatMap(URL.init(string:)) {
+                        UIApplication.shared.open(f, options: [:], completionHandler: nil)
+                    }
+                }
+            }
+            return
+        }
         if message.name == "nativeLogin" { handleNativeLogin(message); return }
         if message.name == "nativeChrome" {
             let dark = (message.body as? [String: Any])?["dark"] as? Bool ?? false
