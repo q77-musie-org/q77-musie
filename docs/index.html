@@ -395,14 +395,13 @@ body.mini-large #mini img{width:58px;height:58px;border-radius:19px;corner-shape
 @media (min-width:600px) and (hover:none){#settingsPage{width:min(640px,100vw)}}
 /* ===== settings sheet (layout per reference, liquid glass skin) ===== */
 #settingsPage{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100vw;z-index:45;display:none;
- background:rgba(2,3,10,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+ background:#f2f2f4}
 #settingsPage.open{display:block;animation:fadeOnly .25s ease}
 @keyframes fadeOnly{from{opacity:0}}
-.ssheet{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 16px);bottom:0;overflow-y:auto;scrollbar-width:none;
- border-radius:38px 38px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 26px);
+.ssheet{position:absolute;left:0;right:0;top:0;bottom:0;overflow-y:auto;scrollbar-width:none;
+ border-radius:0;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 26px);
  background:linear-gradient(165deg,rgba(38,42,78,.88),rgba(10,12,30,.94) 46%,rgba(8,9,24,.96));
- border:1px solid rgba(196,208,255,.32);border-bottom:0;
- box-shadow:0 -18px 54px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(140,120,255,.2);
+ border:0;box-shadow:none;
  animation:sheetUp .42s cubic-bezier(.32,.72,.24,1)}
 .ssheet::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.8;
  background:radial-gradient(56% 26% at 88% 0%,color-mix(in srgb,var(--fluid2) 40%,transparent),transparent 72%),
@@ -585,9 +584,8 @@ input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90de
 .chip{background:#fff;border:1px solid rgba(0,0,0,.05);color:var(--txt);box-shadow:0 2px 8px rgba(0,0,0,.04)}
 /* settings sheet: light */
 #settingsPage{background:rgba(0,0,0,.28)}
-.ssheet{background:linear-gradient(165deg,rgba(255,255,255,.96),rgba(247,247,250,.97) 46%,rgba(242,242,245,.98));
- border:1px solid rgba(255,255,255,.9);border-bottom:0;
- box-shadow:0 -18px 54px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.95)}
+.ssheet{background:linear-gradient(165deg,#ffffff,#f7f7fa 46%,#f2f2f5);
+ border:0;box-shadow:none}
 .ssheet::before{opacity:.5;
  background:radial-gradient(56% 26% at 88% 0%,color-mix(in srgb,var(--fluid2) 9%,transparent),transparent 72%),
  radial-gradient(50% 24% at 4% 16%,color-mix(in srgb,var(--fluid1) 9%,transparent),transparent 72%)}
@@ -4212,9 +4210,11 @@ async function pollQr(){
 /* ---- 酷狗 / QQ 真二维码（2026-12-30 实测取码+轮询通；真人扫码完成步待真机验证） ---- */
 let qrExtra={};
 function drawQrImage(src){const c=$("#qrCanvas"),x=c.getContext("2d");
+  $("#qr").classList.remove("dim");
   const img=new Image();
   img.onload=()=>{x.fillStyle="#fff";x.fillRect(0,0,264,264);
-    x.drawImage(img,12,12,240,240)};
+    x.imageSmoothingEnabled=false;
+    x.drawImage(img,0,0,264,264)};
   img.onerror=()=>{$("#qrState").textContent="二维码图没加载出来，点平台重试。"};
   img.src=src}
 function qrTimeout(promise,ms){return Promise.race([promise,
