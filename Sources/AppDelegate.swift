@@ -9,7 +9,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        let window = UIWindow(frame: UIScreen.main.bounds); window.backgroundColor = .white
+        let window = UIWindow(frame: UIScreen.main.bounds); window.backgroundColor = UIColor(red: 0.949, green: 0.949, blue: 0.957, alpha: 1)
         window.rootViewController = WebViewController()
         window.makeKeyAndVisible()
         self.window = window
@@ -19,13 +19,15 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
 final class WebViewController: UIViewController, WKScriptMessageHandler {
     private var webView: WKWebView!
+    private var chromeDark = false
+    override var preferredStatusBarStyle: UIStatusBarStyle { chromeDark ? .lightContent : .darkContent }
     // Cloud page (GitHub Pages). Updating docs/index.html updates the app
     // instantly — no reinstall needed. Falls back to the bundled copy offline.
     private let remoteURL = URL(string: "https://q77-musie-org.github.io/q77-musie/")!
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .white
+        view.backgroundColor = UIColor(red: 0.949, green: 0.949, blue: 0.957, alpha: 1)
 
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
@@ -38,12 +40,14 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
         // shell opens the platform's official login page in-app, then
         // returns the resulting MUSIC_U cookie to the page.
         config.userContentController.add(self, name: "nativeLogin")
+        // Chrome bridge: player page asks for dark status-bar area.
+        config.userContentController.add(self, name: "nativeChrome")
 
         webView = WKWebView(frame: view.bounds, configuration: config)
         webView.translatesAutoresizingMaskIntoConstraints = false
         webView.isOpaque = true
-        webView.backgroundColor = .white
-        webView.scrollView.backgroundColor = .white
+        webView.backgroundColor = UIColor(red: 0.949, green: 0.949, blue: 0.957, alpha: 1)
+        webView.scrollView.backgroundColor = UIColor(red: 0.949, green: 0.949, blue: 0.957, alpha: 1)
         webView.scrollView.contentInsetAdjustmentBehavior = .never; webView.scrollView.showsVerticalScrollIndicator = false
         webView.customUserAgent =
             "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
@@ -74,6 +78,14 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {
         if message.name == "nativeLogin" { handleNativeLogin(message); return }
+        if message.name == "nativeChrome" {
+            let dark = (message.body as? [String: Any])?["dark"] as? Bool ?? false
+            chromeDark = dark
+            let bg = dark ? UIColor(red: 0.063, green: 0.063, blue: 0.078, alpha: 1) : UIColor(red: 0.949, green: 0.949, blue: 0.957, alpha: 1)
+            view.backgroundColor = bg; view.window?.backgroundColor = bg
+            webView.backgroundColor = bg; webView.scrollView.backgroundColor = bg
+            setNeedsStatusBarAppearanceUpdate(); return
+        }
         guard let body = message.body as? [String: Any],
               let urlStr = body["url"] as? String,
               let url = URL(string: urlStr),
