@@ -3,17 +3,26 @@ import WebKit
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
-    var window: UIWindow?
-
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-    ) -> Bool {
-        let window = UIWindow(frame: UIScreen.main.bounds); window.backgroundColor = UIColor(red: 0.949, green: 0.949, blue: 0.957, alpha: 1)
-        window.rootViewController = WebViewController()
-        window.makeKeyAndVisible()
-        self.window = window
-        return true
+    ) -> Bool { true }
+}
+
+// Info.plist declares this scene delegate; it must exist and own the
+// full-screen window, otherwise the window is inset below the status
+// bar and a native-coloured band occludes the top of the page.
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
+               options connectionOptions: UIScene.ConnectionOptions) {
+        guard let ws = scene as? UIWindowScene else { return }
+        let w = UIWindow(windowScene: ws)
+        w.frame = ws.coordinateSpace.bounds
+        w.backgroundColor = UIColor(red: 0.949, green: 0.949, blue: 0.957, alpha: 1)
+        w.rootViewController = WebViewController()
+        w.makeKeyAndVisible()
+        window = w
     }
 }
 
