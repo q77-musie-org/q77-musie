@@ -2551,7 +2551,12 @@ function renderSetSub(id){setView=id;
     B.innerHTML=h;
     $("#setAboutSources").onclick=()=>renderSetSub("sources");
     $("#setDisclaimer").onclick=()=>renderSetSub("disclaimer");
-    $("#setContact").onclick=()=>{location.href="mailto:thw56279817@gmail.com"};
+    $("#setContact").onclick=()=>{
+   const to="thw56279817@gmail.com",sub=encodeURIComponent("Reverie · 梦境反馈");
+   const gmail=`googlegmail:///co?to=${to}&subject=${sub}`;
+   const web=`https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${sub}`;
+   try{window.webkit.messageHandlers.nativeOpen.postMessage({url:gmail,fallback:web})}
+   catch(_){location.href=web}};
     $("#setRepo").onclick=()=>window.open("https://github.com/rsv5wps4jd-a11y/q77-musie","_blank");
     $("#setCheckUpdate").onclick=async()=>{
       const note=$("#updateNote");note.textContent="正在检查…";
