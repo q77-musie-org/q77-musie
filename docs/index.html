@@ -1285,6 +1285,29 @@ body.apple-player #full .artist{font-size:20px;color:rgba(255,255,255,.55)}
 body.apple-player .fbtnrow{justify-content:space-between;padding:0 8px}
 body.apple-player .bigctl .ctl.main{width:84px;height:84px}
 
+
+/* 2027-01-01: player top fill + swipe-down close */
+body.player-open{background:#101014}
+#full{touch-action:none}
+#playerTopFill{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top,0px) + 2px);background:#101014;z-index:31;display:none;pointer-events:none}
+body.player-open #playerTopFill{display:block}
+#full #lyric{touch-action:pan-y}
+#full input[type=range]{touch-action:pan-x}
+#full .fsheet{touch-action:pan-y}
+#full.dragging{transition:none!important}
+#full.closing{transition:transform .26s cubic-bezier(.32,.72,.24,1),opacity .26s ease;transform:translateX(-50%) translateY(102%)!important;opacity:.55}
+
+/* 2027-01-01 round2: pill only while sliding, ci/avatar toggle, light gray bg */
+html{background:#f2f2f4}
+body{background:#f2f2f4}
+body.has-wall{background:#f2f2f4}
+#wallBg{opacity:0!important}
+#tabPill{opacity:0}
+#tabbar.dragging #tabPill{opacity:1}
+#navCi{display:none;font-size:23px;font-weight:700;color:#111113;line-height:1}
+body.has-played.nav-expanded #navAvatarImg{display:none}
+body.has-played.nav-expanded #navCi{display:block}
+body.has-played:not(.nav-expanded) #navCi{display:none}
 </style></head><body data-platform="netease">
 <div id="wallBg"></div>
 <header>
@@ -1314,7 +1337,7 @@ body.apple-player .bigctl .ctl.main{width:84px;height:84px}
   <div class="titem" data-nav="me"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20.2c1.4-3.3 4-4.9 7.2-4.9s5.8 1.6 7.4 4.9"/></svg>我的</div>
  </nav>
  <div id="lyricCapsule" class="glass" role="button" aria-label="打开播放页"><div id="lyricLines"><div class="ll cur" id="llCur"></div><div class="ll next" id="llNext"></div></div></div>
- <div id="navAvatar" class="glass" role="button" aria-label="展开导航" title="展开导航"><img id="navAvatarImg" alt=""></div>
+ <div id="navAvatar" class="glass" role="button" aria-label="展开导航" title="展开导航"><img id="navAvatarImg" alt=""><span id="navCi">词</span></div>
  </div>
 </div>
 
@@ -2603,15 +2626,28 @@ async function playCurrent(){
   loadLyric(t);preloadNext()}
 function preloadNext(){if(!settings.preload||settings.quality==="eco")return;
   const n=queue[qi+1];if(n&&n.playable){const u=playUrl(n);if(u)pre.src=u}}
+function refreshNavAvatar(t){
+  t=t||queue[qi];if(!t)return;
+  const qp=typeof QR_PLATFORMS!=="undefined"?QR_PLATFORMS.find(x=>x.id===t.platform):null;
+  let av="";
+  try{
+    av=(typeof bindings!=="undefined"&&bindings[t.platform]&&bindings[t.platform].avatar)||"";
+    if(!av&&typeof bindings!=="undefined"){
+      const first=Object.values(bindings).find(b=>b&&b.avatar);
+      if(first)av=first.avatar}
+  }catch(_){}
+  const img=$("#navAvatarImg");
+  if(img)img.src=av||(qp?qp.icon:"");
+  const na=$("#navAvatar");
+  if(na)na.title=document.body.classList.contains("nav-expanded")?"显示歌词":"展开导航 · "+pname(t.platform)}
+window.__refreshNavAvatar=refreshNavAvatar;
 function updateNow(t){
   $("#mCover").src=t.cover||"";$("#mName").textContent=t.name;
   $("#mSub").textContent=pname(t.platform)+" · "+t.artist;
   $("#fCover").src=t.cover||"";$("#fName").textContent=t.name;
   $("#fArtist").textContent=t.artist;$("#fPlat").textContent=pname(t.platform);
   $("#fFav").innerHTML=IC.heart(isFav(t));$("#fFav").style.color=isFav(t)?"var(--red)":"";$("#fullBg").style.backgroundImage=t.cover?`url(${JSON.stringify(t.cover)})`:"";
-  const qp=typeof QR_PLATFORMS!=="undefined"?QR_PLATFORMS.find(x=>x.id===t.platform):null;
-  if(qp)$("#navAvatarImg").src=qp.icon;
-  $("#navAvatar").title="展开导航 · "+pname(t.platform);
+  refreshNavAvatar(t);
   updateCapsule();
   document.querySelectorAll(".row").forEach(el=>{const v=viewList[+el.dataset.i];
     el.classList.toggle("playing",!!v&&v.platform===t.platform&&v.id===t.id)});
@@ -2670,7 +2706,9 @@ document.querySelectorAll("[data-nav]").forEach(el=>el.onclick=()=>{
 $("#lyricCapsule").onclick=()=>{if(queue[qi])$("#full").classList.add("open")};
 $("#navAvatar").onclick=()=>{
   const ex=document.body.classList.toggle("nav-expanded");
-  $("#navAvatar").title=ex?"收起导航":"展开导航";
+  $("#navAvatar").title=ex?"显示歌词":"展开导航";
+  $("#navAvatar").setAttribute("aria-label",ex?"显示歌词":"展开导航");
+  if(window.__refreshNavAvatar)window.__refreshNavAvatar();
   if(ex)requestAnimationFrame(()=>window.__syncPill&&window.__syncPill())};
 $("#mPlay").onclick=togglePlay;$("#fPlay").onclick=togglePlay;
 $("#mPrev").onclick=()=>step(-1);$("#mNext").onclick=()=>step(1);
@@ -2791,8 +2829,16 @@ function wallSlotFor(){const dark=document.body.classList.contains("theme-dark")
  const key=(land?"landscape":"portrait")+(dark?"Dark":"Light");
  return settings.wallpapers[key]||settings.wallpapers.common||null}
 function applyWallpaper(){const bg=$("#wallBg");if(!bg)return;
+ /* 2027-01-01: synced platform wallpaper no longer used; light gray bg */
+ try{
+  const before=wallLib.length;
+  wallLib=wallLib.filter(w=>!w.syncFrom);
+  for(const k in settings.wallpapers)
+   if(!wallLib.some(w=>w.id===settings.wallpapers[k]))delete settings.wallpapers[k];
+  if(wallLib.length!==before){store.set("wallLib",wallLib);saveSettings()}
+ }catch(_){}
  const id=settings.globalGlassWall?wallSlotFor():null;
- const item=id?wallLib.find(w=>w.id===id):null;
+ const item=id?wallLib.find(w=>w.id===id&&!w.syncFrom):null;
  if(item){bg.style.backgroundImage=`url(${item.data})`;document.body.classList.add("has-wall")}
  else{bg.style.backgroundImage="";document.body.classList.remove("has-wall")}
  document.body.classList.toggle("wall-other",!!settings.wallOther)}
@@ -3393,19 +3439,49 @@ function closePlayer(){const f=$("#full");f.classList.remove("open","ctl-hidden"
  $("#full").addEventListener("pointerdown",e=>{
   if(e.target.closest(".fsheet"))return;
   $("#full").classList.remove("ctl-hidden");armAutoHide()});
- /* 下拉关闭 */
- let dragY=null;
+ /* 下拉关闭（2027-01-01 重写：touch-action + 指针捕获 + 速度判定） */
  const f=$("#full");
+ const topFill=document.createElement("div");topFill.id="playerTopFill";document.body.appendChild(topFill);
+ let drag=null;
+ function chromeSync(){
+  const open=f.classList.contains("open");
+  document.body.classList.toggle("player-open",open);
+  try{window.webkit&&window.webkit.messageHandlers.nativeChrome&&
+   window.webkit.messageHandlers.nativeChrome.postMessage({dark:open})}catch(_){}}
+ new MutationObserver(chromeSync).observe(f,{attributes:true,attributeFilter:["class"]});
+ function dragStart(x,y,target){
+  if(target.closest(".fsheet,input,button"))return false;
+  if(target.closest("#lyric")&&$("#lyric").scrollTop>2)return false;
+  drag={x0:x,y0:y,y:y,t:Date.now(),active:false};return true}
+ function dragMove(x,y,ev){
+  if(!drag)return;
+  const dy=y-drag.y0,dx=x-drag.x0;
+  if(!drag.active){
+   if(dy<8||dy<Math.abs(dx))return;
+   drag.active=true;f.classList.add("dragging")}
+  if(ev&&ev.cancelable)ev.preventDefault();
+  drag.y=y;
+  f.style.transform=`translateX(-50%) translateY(${Math.max(0,dy)}px)`}
+ function dragEnd(){
+  if(!drag)return;
+  const dy=drag.y-drag.y0,dt=Math.max(1,Date.now()-drag.t),v=dy/dt;
+  const was=drag.active;drag=null;f.classList.remove("dragging");
+  if(was&&(dy>64||v>0.45)){
+   f.classList.add("closing");
+   setTimeout(()=>{f.classList.remove("closing");f.style.transform="";closePlayer()},250)}
+  else f.style.transform=""}
  f.addEventListener("pointerdown",e=>{
-  if(e.target.closest(".fsheet,input,button,#lyric"))return;
-  dragY=e.clientY});
- f.addEventListener("pointermove",e=>{if(dragY==null)return;
-  const dy=e.clientY-dragY;
-  if(dy>0)f.style.transform=`translateX(-50%) translateY(${dy}px)`});
- f.addEventListener("pointerup",e=>{if(dragY==null)return;
-  const dy=e.clientY-dragY;dragY=null;
-  if(dy>110)closePlayer();else f.style.transform=""});
- f.addEventListener("pointercancel",()=>{dragY=null;f.style.transform=""});
+  if(dragStart(e.clientX,e.clientY,e.target)){
+   try{f.setPointerCapture(e.pointerId)}catch(_){}}});
+ f.addEventListener("pointermove",e=>dragMove(e.clientX,e.clientY,e));
+ f.addEventListener("pointerup",dragEnd);
+ f.addEventListener("pointercancel",dragEnd);
+ f.addEventListener("touchstart",e=>{
+  const t=e.touches[0];dragStart(t.clientX,t.clientY,e.target)},{passive:true});
+ f.addEventListener("touchmove",e=>{
+  const t=e.touches[0];dragMove(t.clientX,t.clientY,e)},{passive:false});
+ f.addEventListener("touchend",dragEnd);
+ f.addEventListener("touchcancel",dragEnd);
  /* 迷你条左右滑切歌 */
  let miniX=null;const mini=$("#mini");
  mini.addEventListener("pointerdown",e=>{miniX=e.clientX});
@@ -4576,6 +4652,7 @@ nickname:prof.nickname||bindings[pid].nickname,
 avatar:prof.avatar||bindings[pid].avatar||"",
 uid:prof.uid||bindings[pid].uid||"",
 displayId:prof.displayId||bindings[pid].displayId||""};
+try{window.__refreshNavAvatar&&window.__refreshNavAvatar()}catch(_){}
 store.set("bindings",bindings);
 const prim=primaryProfile();
 if(auth&&prim&&prim.b.nickname){auth.nickname=prim.b.nickname;store.set("auth",auth)}}
@@ -4591,6 +4668,7 @@ try{store.set("favs",favs)}catch(e){
 favs=favs.slice(0,1500);try{store.set("favs",favs)}catch(e2){}}
 return{added,removed:before-favs.length+added,total:tracks.length}}
 function addWallFromSync(pid,url){
+return"壁纸不同步，背景淡灰";
 if(!url)return"无背景图";
 url=httpsify(url);
 if(wallLib.some(w=>w.sourceUrl===url))return"壁纸已在库里";
