@@ -241,6 +241,43 @@ final class OfficialLoginViewController: UIViewController, WKNavigationDelegate 
 
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
+        // 2027-01-01 user: login page shows ONLY the QR code.
+        // Hide the desktop site chrome around the official QR card and
+        // centre/enlarge the code; re-apply on an interval because the
+        // page re-renders when the QR refreshes.
+        let qrOnlyJS = #"""
+        (function(){
+          function apply(){
+            try{
+              var els=[].slice.call(document.querySelectorAll('img,canvas'));
+              var qr=null,best=0;
+              els.forEach(function(el){
+                var r=el.getBoundingClientRect();
+                if(r.width>90&&r.height>90&&Math.abs(r.width-r.height)<r.width*0.25&&r.width>best){
+                  best=r.width;qr=el}});
+              if(!qr)return;
+              var node=qr;
+              while(node&&node!==document.body){
+                var p=node.parentElement;if(!p)break;
+                [].slice.call(p.children).forEach(function(c){
+                  if(c!==node)c.style.setProperty('display','none','important')});
+                node=p}
+              document.documentElement.style.background='#fff';
+              document.body.style.background='#fff';
+              document.body.style.margin='0';
+              document.body.style.overflow='hidden';
+              qr.style.setProperty('width','72vw','important');
+              qr.style.setProperty('height','72vw','important');
+              qr.style.setProperty('display','block','important');
+              qr.style.setProperty('margin','18vh auto 0','important');
+            }catch(e){}
+          }
+          apply();
+          setInterval(apply,700);
+        })();
+        """#
+        config.userContentController.addUserScript(
+            WKUserScript(source: qrOnlyJS, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         webView = WKWebView(frame: .zero, configuration: config)
         webView.translatesAutoresizingMaskIntoConstraints = false
         webView.navigationDelegate = self
