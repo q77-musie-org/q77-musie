@@ -276,7 +276,16 @@ final class OfficialLoginViewController: UIViewController, WKNavigationDelegate 
                 var r=el.getBoundingClientRect();
                 if(r.width>90&&r.height>90&&Math.abs(r.width-r.height)<r.width*0.25&&r.width>best){
                   best=r.width;qr=el}});
-              if(!qr)return;
+              if(!qr){
+                // Main frame: QR lives in the content iframe; keep only it.
+                var f=document.querySelector('iframe');
+                if(f){var n=f;
+                  while(n&&n!==document.body){var pp=n.parentElement;if(!pp)break;
+                    [].slice.call(pp.children).forEach(function(c){
+                      if(c!==n)c.style.setProperty('display','none','important')});n=pp}
+                  f.style.cssText='position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;border:0!important';
+                  document.body.style.background='#fff';document.body.style.overflow='hidden'}
+                return}
               var node=qr;
               while(node&&node!==document.body){
                 var p=node.parentElement;if(!p)break;
@@ -298,7 +307,7 @@ final class OfficialLoginViewController: UIViewController, WKNavigationDelegate 
         })();
         """#
         config.userContentController.addUserScript(
-            WKUserScript(source: qrOnlyJS, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+            WKUserScript(source: qrOnlyJS, injectionTime: .atDocumentEnd, forMainFrameOnly: false))
         webView = WKWebView(frame: .zero, configuration: config)
         webView.translatesAutoresizingMaskIntoConstraints = false
         webView.navigationDelegate = self
