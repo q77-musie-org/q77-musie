@@ -268,42 +268,37 @@ final class OfficialLoginViewController: UIViewController, WKNavigationDelegate 
         // page re-renders when the QR refreshes.
         let qrOnlyJS = #"""
         (function(){
+          function findQR(){
+            var els=[].slice.call(document.querySelectorAll('img,canvas'));
+            var qr=null,best=0;
+            els.forEach(function(el){
+              var r=el.getBoundingClientRect();
+              if(r.width>90&&r.height>90&&Math.abs(r.width-r.height)<r.width*0.25&&r.width>best){
+                best=r.width;qr=el}});
+            return qr}
           function apply(){
             try{
-              var els=[].slice.call(document.querySelectorAll('img,canvas'));
-              var qr=null,best=0;
-              els.forEach(function(el){
-                var r=el.getBoundingClientRect();
-                if(r.width>90&&r.height>90&&Math.abs(r.width-r.height)<r.width*0.25&&r.width>best){
-                  best=r.width;qr=el}});
-              if(!qr){
-                // Main frame: QR lives in the content iframe; keep only it.
+              if(window===window.top){
                 var f=document.querySelector('iframe');
-                if(f){var n=f;
-                  while(n&&n!==document.body){var pp=n.parentElement;if(!pp)break;
-                    [].slice.call(pp.children).forEach(function(c){
-                      if(c!==n)c.style.setProperty('display','none','important')});n=pp}
-                  f.style.cssText='position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;border:0!important';
+                if(f){f.style.cssText='position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;border:0!important;z-index:2147483646!important;background:#fff!important';
                   document.body.style.background='#fff';document.body.style.overflow='hidden'}
                 return}
-              var node=qr;
-              while(node&&node!==document.body){
-                var p=node.parentElement;if(!p)break;
-                [].slice.call(p.children).forEach(function(c){
-                  if(c!==node)c.style.setProperty('display','none','important')});
-                node=p}
-              document.documentElement.style.background='#fff';
-              document.body.style.background='#fff';
-              document.body.style.margin='0';
-              document.body.style.overflow='hidden';
-              qr.style.setProperty('width','72vw','important');
-              qr.style.setProperty('height','72vw','important');
-              qr.style.setProperty('display','block','important');
-              qr.style.setProperty('margin','18vh auto 0','important');
+              var qr=findQR();if(!qr)return;
+              var src='';
+              if(qr.tagName==='IMG')src=qr.currentSrc||qr.src;
+              else{try{src=qr.toDataURL()}catch(e){}}
+              if(!src)return;
+              var ov=document.getElementById('__qrOnly');
+              if(!ov){
+                ov=document.createElement('div');ov.id='__qrOnly';
+                ov.style.cssText='position:fixed;inset:0;background:#fff;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px';
+                ov.innerHTML='<div style="font:600 20px -apple-system,sans-serif;color:#111">网易云扫码登录</div><img id="__qrImg" style="width:72vw;height:72vw;image-rendering:pixelated"><div style="font:14px -apple-system,sans-serif;color:#888">打开网易云音乐 App 扫一扫</div>';
+                document.body.appendChild(ov)}
+              var img=document.getElementById('__qrImg');
+              if(img&&img.src!==src)img.src=src;
             }catch(e){}
           }
-          apply();
-          setInterval(apply,700);
+          apply();setInterval(apply,700);
         })();
         """#
         config.userContentController.addUserScript(
