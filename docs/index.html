@@ -1329,6 +1329,9 @@ body.apple-player #full .cover{width:min(84vw,40svh,380px)}
 #fPrev svg,#fNext svg{fill:#fff!important;display:block}
 /* 弹窗高度封顶内滚，打开不顶动播放页布局 */
 .fsheet{max-height:62svh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#fPrev svg,#fNext svg{display:none!important}
+#fPrev::before{content:"\23EE";font-size:34px;color:#fff;line-height:1}
+#fNext::before{content:"\23ED";font-size:34px;color:#fff;line-height:1}
 #full{overflow:hidden}
 #full.closing{transition:transform .26s cubic-bezier(.32,.72,.24,1),opacity .26s ease;transform:translateX(-50%) translateY(102%)!important;opacity:.55}
 
