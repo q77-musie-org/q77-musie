@@ -1330,8 +1330,12 @@ body.apple-player #full .cover{width:min(84vw,40svh,380px)}
 /* 弹窗高度封顶内滚，打开不顶动播放页布局 */
 .fsheet{z-index:999;max-height:62svh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #fPrev svg,#fNext svg{display:none!important}
-#fPrev::before{content:"\23EE";font-size:34px;color:#fff;line-height:1}
-#fNext::before{content:"\23ED";font-size:34px;color:#fff;line-height:1}
+#fPrev,#fNext{width:64px;height:64px;border-radius:50%;
+ background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.28)!important;
+ backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.25)}
+#fPrev::before{content:"";width:34px;height:34px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Crect%20x%3D%224%22%20y%3D%225%22%20width%3D%222.6%22%20height%3D%2214%22%20rx%3D%221.2%22/%3E%3Cpath%20d%3D%22M20%206.2v11.6c0%20.9-1%201.5-1.8%201L9.6%2012.9a1.05%201.05%200%200%201%200-1.8l8.6-5.9c.8-.5%201.8.1%201.8%201z%22/%3E%3C/svg%3E") center/contain no-repeat}
+#fNext::before{content:"";width:34px;height:34px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22white%22%3E%3Crect%20x%3D%2217.4%22%20y%3D%225%22%20width%3D%222.6%22%20height%3D%2214%22%20rx%3D%221.2%22/%3E%3Cpath%20d%3D%22M4%206.2v11.6c0%20.9%201%201.5%201.8%201l8.6-5.9a1.05%201.05%200%200%200%200-1.8L5.8%205.2C5%204.7%204%205.3%204%206.2z%22/%3E%3C/svg%3E") center/contain no-repeat}
 #full{overflow:hidden}
 #full.closing{transition:transform .26s cubic-bezier(.32,.72,.24,1),opacity .26s ease;transform:translateX(-50%) translateY(102%)!important;opacity:.55}
 
