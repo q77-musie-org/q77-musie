@@ -59,13 +59,22 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
     // a native-coloured band and a hard divider line show at the top.
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
-        if let w = view.window { view.frame = w.bounds }
-        webView?.frame = view.bounds
+        layoutFullBleed()
     }
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        if let w = view.window { w.frame = UIScreen.main.bounds; view.frame = w.bounds }
-        webView?.frame = view.bounds
+        if let w = view.window { w.frame = UIScreen.main.bounds }
+        layoutFullBleed()
+    }
+    // Status-bar area transparent: extend the web view above the safe
+    // area so the page itself shows under the clock/battery, no band.
+    private func layoutFullBleed() {
+        edgesForExtendedLayout = .all
+        extendedLayoutIncludesOpaqueBars = true
+        if let w = view.window { view.frame = w.bounds }
+        let top = view.safeAreaInsets.top
+        webView?.frame = CGRect(x: 0, y: -top, width: view.bounds.width,
+                                height: view.bounds.height + top)
     }
 
     // MARK: - nativeFetch bridge (v2)
