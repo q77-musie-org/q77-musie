@@ -1368,6 +1368,21 @@ body.disc-playing #full #fCover{animation-play-state:running}
 #full .grab{margin-top:calc(env(safe-area-inset-top) + 6px)}
 #full .fstage{margin-top:2px;flex:1}
 #full .fbottom{margin-top:14px}
+
+/* 唱片卡对标参考图：银色液态金属盘面 */
+#full .fstage{background:
+ radial-gradient(circle at 50% 52%,transparent 31%,rgba(255,255,255,.20) 32%,transparent 34%),
+ conic-gradient(from 210deg at 50% 52%,#dfe9f7,#8fa8c8,#eef4fc,#7d95bb,#d7e4f5,#93aacd,#e8f0fa,#849cbf,#dfe9f7),
+ linear-gradient(155deg,rgba(230,240,255,.55),rgba(140,170,220,.25) 50%,rgba(70,100,160,.35))!important;
+ background-size:100% 100%,min(88vw,54svh) min(88vw,54svh),100% 100%;
+ background-position:center,center 52%,center;background-repeat:no-repeat}
+#full #fCover{width:min(54vw,34svh)!important;height:min(54vw,34svh)!important;
+ border:6px solid rgba(255,255,255,.55);
+ box-shadow:0 0 0 2px rgba(255,255,255,.4),0 18px 44px rgba(20,40,90,.45)}
+#full .fstage::after{height:26%;transform:rotate(32deg);width:6px;border-radius:4px}
+#full .fbottom{padding-top:12px}
+#full .volrow{display:none!important}
+#full .fbtnrow{margin-top:2px}
 .fsheet{z-index:999;max-height:62svh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #fPrev svg,#fNext svg{display:none!important}
 #fPrev,#fNext{width:64px;height:64px;border-radius:50%;
