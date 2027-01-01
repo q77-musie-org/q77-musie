@@ -1430,6 +1430,12 @@ body.disc-playing #full #fCover{animation-play-state:running}
  width:76px!important;height:76px!important;border-width:3px;animation:none;transform:none}
 #full.lyric-on #lyric{inset:96px 0 6px;text-align:left;padding:0 8px}
 #full.lyric-on #lyric p{text-align:left}
+
+/* 下滑防闪：拖动时关流光动画、顶填充同色、合成层固定 */
+#full{will-change:transform;backface-visibility:hidden}
+#full.dragging #fullFlow,#full.dragging #fullBg{animation:none!important}
+body.player-open{background:#1b2748}
+#playerTopFill{background:#1b2748}
 .fsheet{z-index:999;max-height:62svh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #fPrev svg,#fNext svg{display:none!important}
 #fPrev,#fNext{width:64px;height:64px;border-radius:50%;
