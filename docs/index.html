@@ -1412,6 +1412,24 @@ body.disc-playing #full #fCover{animation-play-state:running}
 #full .fbottom{background:none!important;border:0!important;box-shadow:none!important;
  backdrop-filter:none;-webkit-backdrop-filter:none;padding:8px 6px calc(env(safe-area-inset-bottom) + 8px)}
 #full .fstage{margin-top:26px}
+
+/* 去玻璃框、去播放圆钮；封面下两行歌词；歌词模式封面左上 */
+#full .fstage{background:none!important;border:0!important;box-shadow:none!important;
+ backdrop-filter:none;-webkit-backdrop-filter:none}
+#full .fstage::before,#full .fstage::after{display:none}
+#full #fCover{width:min(72vw,42svh)!important;height:min(72vw,42svh)!important;
+ border:10px solid rgba(210,225,250,.35);
+ box-shadow:0 0 0 2px rgba(255,255,255,.35),0 0 0 22px rgba(190,210,245,.10),0 30px 70px rgba(0,0,0,.5)}
+#full #fPlay{background:none!important;border:0!important;box-shadow:none!important;
+ backdrop-filter:none;-webkit-backdrop-filter:none;width:72px;height:72px}
+#twoLyric{text-align:center;color:rgba(255,255,255,.92);font-size:17px;font-weight:600;
+ line-height:1.55;min-height:54px;padding:4px 24px 0}
+#twoLyric .next{color:rgba(255,255,255,.45);font-size:15px;font-weight:500}
+#full.lyric-on #twoLyric{display:none}
+#full.lyric-on #fCover{opacity:1!important;pointer-events:auto;position:absolute;top:8px;left:8px;
+ width:76px!important;height:76px!important;border-width:3px;animation:none;transform:none}
+#full.lyric-on #lyric{inset:96px 0 6px;text-align:left;padding:0 8px}
+#full.lyric-on #lyric p{text-align:left}
 .fsheet{z-index:999;max-height:62svh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #fPrev svg,#fNext svg{display:none!important}
 #fPrev,#fNext{width:64px;height:64px;border-radius:50%;
@@ -3025,6 +3043,16 @@ setNav=function(n){document.body.dataset.nav=n;_setNav0(n);applySettings()};
 /* 触控反馈 */
 /* 弹窗移到 body 层，打开不挤播放页布局 */
 document.querySelectorAll(".fsheet").forEach(s=>document.body.appendChild(s));
+/* 封面下两行歌词 */
+(function(){var stage=document.querySelector("#full .fstage");if(!stage)return;
+ var box=document.createElement("div");box.id="twoLyric";
+ stage.parentNode.insertBefore(box,stage.nextSibling);
+ setInterval(function(){var on=document.querySelector("#lyric p.on");
+  if(!on){box.innerHTML="";return}
+  var nx=on.nextElementSibling;
+  box.innerHTML="<div></div><div class='next'></div>";
+  box.children[0].textContent=on.textContent;
+  box.children[1].textContent=nx?nx.textContent:""},600)})();
 /* 参考图顶栏：返回 / Now Playing / 更多 */
 (function(){var full=document.getElementById("full");if(!full||document.getElementById("npHead"))return;
  var head=document.createElement("div");head.id="npHead";
