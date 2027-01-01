@@ -116,7 +116,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
         if message.name == "nativeChrome" {
             let dark = (message.body as? [String: Any])?["dark"] as? Bool ?? false
             chromeDark = dark
-            let bg = dark ? UIColor(red: 0.063, green: 0.063, blue: 0.078, alpha: 1) : UIColor(red: 0.949, green: 0.949, blue: 0.957, alpha: 1)
+            let bg = dark ? UIColor(red: 0.106, green: 0.153, blue: 0.282, alpha: 1) : UIColor(red: 0.949, green: 0.949, blue: 0.957, alpha: 1)
             view.backgroundColor = bg; view.window?.backgroundColor = bg
             webView.backgroundColor = bg; webView.scrollView.backgroundColor = bg
             setNeedsStatusBarAppearanceUpdate(); return
