@@ -72,9 +72,13 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
         edgesForExtendedLayout = .all
         extendedLayoutIncludesOpaqueBars = true
         if let w = view.window { view.frame = w.bounds }
-        let top = view.safeAreaInsets.top
-        webView?.frame = CGRect(x: 0, y: -top, width: view.bounds.width,
-                                height: view.bounds.height + top)
+        webView?.frame = view.bounds
+        // iOS 26/27 scroll-edge effect draws the hard divider under the
+        // status bar; hide it so the bar is truly transparent.
+        if #available(iOS 26.0, *) {
+            webView?.scrollView.topEdgeEffect.isHidden = true
+            webView?.scrollView.bottomEdgeEffect.isHidden = true
+        }
     }
 
     // MARK: - nativeFetch bridge (v2)
