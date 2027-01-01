@@ -1402,6 +1402,16 @@ body.disc-playing #full #fCover{animation-play-state:running}
  backdrop-filter:none;-webkit-backdrop-filter:none;width:56px;height:56px}
 #full .fbtnrow{justify-content:space-between;padding:0 2px}
 #full .fbtnrow button{width:52px;height:52px}
+
+/* 歌名歌手移到顶部居中；控制区去框 */
+#npHead b{display:none}
+#full .fmeta{top:calc(env(safe-area-inset-top) + 4px);left:64px;right:64px;text-align:center}
+#full .fmeta .fm{text-align:center}
+#full .fmeta h2{font-size:20px!important;text-align:center}
+#full .fmeta .artist{font-size:13px;text-align:center;opacity:.75}
+#full .fbottom{background:none!important;border:0!important;box-shadow:none!important;
+ backdrop-filter:none;-webkit-backdrop-filter:none;padding:8px 6px calc(env(safe-area-inset-bottom) + 8px)}
+#full .fstage{margin-top:26px}
 .fsheet{z-index:999;max-height:62svh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #fPrev svg,#fNext svg{display:none!important}
 #fPrev,#fNext{width:64px;height:64px;border-radius:50%;
