@@ -1476,6 +1476,17 @@ body.apple-player #full.closing{transition:transform .34s cubic-bezier(.32,.72,.
 .row,.grow{transition:transform .18s cubic-bezier(.32,.72,.24,1)}
 #mini:active{transform:translateX(-50%) scale(.97)}
 #mini{transition:transform .22s cubic-bezier(.32,.72,.24,1)}
+
+/* Apple 播放器布局修正：顺序与方形封面强制 */
+body.apple-player #full{display:flex!important;flex-direction:column!important}
+body.apple-player #full .grab{order:1!important}
+body.apple-player #full .fstage{order:2!important;flex:none!important}
+body.apple-player #full .fmeta{order:3!important}
+body.apple-player #full .fbottom{order:4!important;margin-top:auto!important}
+body.apple-player #full #lyric{display:none!important}
+body.apple-player #full .cover{border-radius:14px!important;overflow:hidden}
+body.apple-player #full .cover img{border-radius:14px!important;width:100%!important;height:100%!important;object-fit:cover}
+body.apple-player #full .fstage::before,body.apple-player #full .fstage::after{display:none!important}
 .fsheet{z-index:999;max-height:62svh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #fPrev svg,#fNext svg{display:none!important}
 #fPrev,#fNext{width:64px;height:64px;border-radius:50%;
