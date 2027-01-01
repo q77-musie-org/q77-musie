@@ -3501,7 +3501,7 @@ function closePlayer(){const f=$("#full");f.classList.remove("open","ctl-hidden"
  const topFill=document.createElement("div");topFill.id="playerTopFill";document.body.appendChild(topFill);
  let drag=null;
  function chromeSync(){
-  const open=f.classList.contains("open");
+  const open=f.classList.contains("open")&&!f.classList.contains("dragging");
   document.body.classList.toggle("player-open",open);
   try{window.webkit&&window.webkit.messageHandlers.nativeChrome&&
    window.webkit.messageHandlers.nativeChrome.postMessage({dark:open})}catch(_){}}
