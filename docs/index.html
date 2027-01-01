@@ -1328,7 +1328,7 @@ body.apple-player #full .cover{width:min(84vw,40svh,380px)}
  visibility:visible!important;color:#fff!important;background:none;border:0}
 #fPrev svg,#fNext svg{fill:#fff!important;display:block}
 /* 弹窗高度封顶内滚，打开不顶动播放页布局 */
-.fsheet{max-height:62svh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.fsheet{z-index:999;max-height:62svh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #fPrev svg,#fNext svg{display:none!important}
 #fPrev::before{content:"\23EE";font-size:34px;color:#fff;line-height:1}
 #fNext::before{content:"\23ED";font-size:34px;color:#fff;line-height:1}
@@ -2935,6 +2935,8 @@ window.addEventListener("resize",()=>applyWallpaper());
 const _setNav0=setNav;
 setNav=function(n){document.body.dataset.nav=n;_setNav0(n);applySettings()};
 /* 触控反馈 */
+/* 弹窗移到 body 层，打开不挤播放页布局 */
+document.querySelectorAll(".fsheet").forEach(s=>document.body.appendChild(s));
 document.addEventListener("pointerdown",e=>{
  if(settings.haptic&&navigator.vibrate&&e.target.closest("button,.titem,.row,.grow,.fbtn,.chip,.modecell,.srow"))
   navigator.vibrate(8)},true);
