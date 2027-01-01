@@ -1441,6 +1441,22 @@ body.player-open{background:#1b2748}
 #full.closing{opacity:1!important;transition:transform .26s cubic-bezier(.32,.72,.24,1)!important}
 #full{transition:transform .38s cubic-bezier(.32,.72,.24,1)}
 body.player-open{background:#f2f2f4!important}
+
+/* Apple Music 播放器样式：白底、方形封面、左对齐歌名 */
+body.apple-player #full{background:#fff!important;color:#111!important}
+body.apple-player #fullBg,body.apple-player #fullFlow{display:none!important}
+body.apple-player #npHead,body.apple-player #twoLyric{display:none!important}
+body.apple-player #full .grab{display:block;width:64px;height:5px;border-radius:3px;background:#c7c7cc;margin:calc(env(safe-area-inset-top) + 6px) auto 18px}
+body.apple-player #full .fstage{order:2;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+body.apple-player #full .cover{width:min(86vw,44svh)!important;height:auto!important;aspect-ratio:1;border-radius:14px!important;animation:none!important;box-shadow:0 18px 44px rgba(0,0,0,.28)!important}
+body.apple-player #full .cover img{border-radius:14px!important}
+body.apple-player #full .fmeta{position:static!important;order:3;text-align:left!important;align-items:flex-start!important;margin-top:26px;width:100%}
+body.apple-player #full .fmeta h2,body.apple-player #full h2{color:#111!important;font-size:24px!important;text-align:left!important}
+body.apple-player #full .artist{color:#0a84ff!important;font-size:20px!important;text-align:left!important}
+body.apple-player #full .fbottom{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+body.apple-player .ctl,body.apple-player .fbtn{color:#111!important}
+body.apple-player #fPlay{background:none!important;color:#111!important}
+body.apple-player .qual{display:none!important}
 .fsheet{z-index:999;max-height:62svh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #fPrev svg,#fNext svg{display:none!important}
 #fPrev,#fNext{width:64px;height:64px;border-radius:50%;
