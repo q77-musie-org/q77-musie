@@ -1362,6 +1362,12 @@ body.disc-playing #full #fCover{animation-play-state:running}
  backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);
  box-shadow:inset 0 2px 3px rgba(255,255,255,.6),0 14px 34px rgba(0,0,0,.4)}
 #full.lyric-on #fCover{opacity:.15}
+
+/* 唱片卡往上铺满全屏；控制卡与底部栏分开不连体 */
+#full{padding-top:0!important}
+#full .grab{margin-top:calc(env(safe-area-inset-top) + 6px)}
+#full .fstage{margin-top:2px;flex:1}
+#full .fbottom{margin-top:14px}
 .fsheet{z-index:999;max-height:62svh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #fPrev svg,#fNext svg{display:none!important}
 #fPrev,#fNext{width:64px;height:64px;border-radius:50%;
