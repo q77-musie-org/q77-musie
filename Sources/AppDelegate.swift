@@ -49,7 +49,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(webView)
 
-        var req = URLRequest(url: remoteURL)
+        let bust = URL(string: remoteURL.absoluteString + "?t=\(Int(Date().timeIntervalSince1970))") ?? remoteURL
+        var req = URLRequest(url: bust, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData)
         req.cachePolicy = .reloadIgnoringLocalCacheData
         req.timeoutInterval = 8
         webView.load(req)
