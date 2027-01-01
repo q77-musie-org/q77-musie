@@ -3656,10 +3656,7 @@ function closePlayer(){const f=$("#full");f.classList.remove("open","ctl-hidden"
   if(!drag.active){
    if(dy<8||dy<Math.abs(dx))return;
    drag.active=true;f.classList.add("dragging");
-   /* 拖动时主页露出，底色和状态栏立刻切回浅色，别让播放页色调染到主页 */
-   document.body.classList.remove("player-open");
-   try{window.webkit&&window.webkit.messageHandlers.nativeChrome&&
-    window.webkit.messageHandlers.nativeChrome.postMessage({dark:false})}catch(_){}}
+   }
   if(ev&&ev.cancelable)ev.preventDefault();
   drag.y=y;
   f.style.transform=`translateX(-50%) translateY(${Math.max(0,dy)}px)`}
