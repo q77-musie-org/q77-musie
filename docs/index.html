@@ -1467,6 +1467,15 @@ body.apple-player #full{border-radius:28px 28px 0 0;box-shadow:0 -12px 44px rgba
 body.apple-player #full.open{animation:appleExpand .45s cubic-bezier(.32,.72,.24,1)}
 @keyframes appleExpand{from{transform:translateX(-50%) translateY(46%) scale(.86);opacity:.6}to{transform:translateX(-50%) translateY(0) scale(1);opacity:1}}
 body.apple-player #full.closing{transition:transform .34s cubic-bezier(.32,.72,.24,1)!important}
+
+/* Apple 式按键交互：按下缩小回弹 */
+.ctl,.fbtn,.titem,.chip,.sbtn{transition:transform .18s cubic-bezier(.32,.72,.24,1),opacity .18s ease}
+.ctl:active,.fbtn:active,.titem:active,.chip:active{transform:scale(.88);opacity:.75}
+#fPlay:active{transform:scale(.9)}
+.row:active,.grow:active{transform:scale(.985)}
+.row,.grow{transition:transform .18s cubic-bezier(.32,.72,.24,1)}
+#mini:active{transform:translateX(-50%) scale(.97)}
+#mini{transition:transform .22s cubic-bezier(.32,.72,.24,1)}
 .fsheet{z-index:999;max-height:62svh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #fPrev svg,#fNext svg{display:none!important}
 #fPrev,#fNext{width:64px;height:64px;border-radius:50%;
