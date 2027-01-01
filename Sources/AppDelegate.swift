@@ -39,7 +39,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
         config.userContentController.add(self, name: "nativeOpen")
 
         webView = WKWebView(frame: view.bounds, configuration: config)
-        webView.translatesAutoresizingMaskIntoConstraints = false
+        webView.translatesAutoresizingMaskIntoConstraints = true
         webView.isOpaque = true
         webView.backgroundColor = UIColor(red: 0.949, green: 0.949, blue: 0.957, alpha: 1)
         webView.scrollView.backgroundColor = UIColor(red: 0.949, green: 0.949, blue: 0.957, alpha: 1)
