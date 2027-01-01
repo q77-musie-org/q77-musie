@@ -50,9 +50,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(webView)
 
-        let bust = URL(string: remoteURL.absoluteString + "?t=\(Int(Date().timeIntervalSince1970))") ?? remoteURL
-        var req = URLRequest(url: bust, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData)
-        req.cachePolicy = .reloadIgnoringLocalCacheData
+        let bust = URL(string: remoteURL.absoluteString + "?t=\(Int(Date().timeIntervalSince1970 / 600))") ?? remoteURL
+        var req = URLRequest(url: bust, cachePolicy: .returnCacheDataElseLoad)
         req.timeoutInterval = 8
         webView.load(req)
         NotificationCenter.default.addObserver(self, selector: #selector(routeChanged), name: AVAudioSession.routeChangeNotification, object: nil)
