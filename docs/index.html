@@ -1457,6 +1457,16 @@ body.apple-player #full .fbottom{background:none!important;border:0!important;bo
 body.apple-player .ctl,body.apple-player .fbtn{color:#111!important}
 body.apple-player #fPlay{background:none!important;color:#111!important}
 body.apple-player .qual{display:none!important}
+
+#btName{display:none;text-align:center;font-size:13px;color:#111;margin-top:2px}
+body.apple-player #btName{display:block}
+body.apple-player #full .volrow{color:#8e8e93}
+
+/* Apple Music 展开/收起过渡：从底部迷你栏向上展开成卡片 */
+body.apple-player #full{border-radius:28px 28px 0 0;box-shadow:0 -12px 44px rgba(0,0,0,.18);transform-origin:50% 100%}
+body.apple-player #full.open{animation:appleExpand .45s cubic-bezier(.32,.72,.24,1)}
+@keyframes appleExpand{from{transform:translateX(-50%) translateY(46%) scale(.86);opacity:.6}to{transform:translateX(-50%) translateY(0) scale(1);opacity:1}}
+body.apple-player #full.closing{transition:transform .34s cubic-bezier(.32,.72,.24,1)!important}
 .fsheet{z-index:999;max-height:62svh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #fPrev svg,#fNext svg{display:none!important}
 #fPrev,#fNext{width:64px;height:64px;border-radius:50%;
@@ -5558,4 +5568,9 @@ await syncAllBound(true);
 if(setView==="account")renderSetSub("account")}};
 })();
 
-</script></body></html>
+</script><script>
+(function(){var d=document.createElement("div");d.id="btName";d.textContent="";
+var row=document.querySelector(".fbtnrow");if(row&&row.parentNode)row.parentNode.appendChild(d);
+window.__btName=function(n){d.textContent=n||""}})();
+</script>
+</body></html>
