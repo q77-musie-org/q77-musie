@@ -1,4 +1,5 @@
 import UIKit
+import AVFoundation
 import WebKit
 
 @main
@@ -54,6 +55,15 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
         req.cachePolicy = .reloadIgnoringLocalCacheData
         req.timeoutInterval = 8
         webView.load(req)
+        NotificationCenter.default.addObserver(self, selector: #selector(routeChanged), name: AVAudioSession.routeChangeNotification, object: nil)
+    }
+    @objc func routeChanged(){ pushBtName() }
+    func pushBtName(){
+        let outs = AVAudioSession.sharedInstance().currentRoute.outputs
+        let bt = outs.first(where: { $0.portType == .bluetoothA2DP || $0.portType == .bluetoothHFP || $0.portType == .bluetoothLE })
+        let name = bt?.portName ?? ""
+        let esc = name.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
+        webView.evaluateJavaScript("window.__btName&&window.__btName('\(esc)')", completionHandler: nil)
     }
 
     // Full-bleed: the web view must extend under the status bar, otherwise
@@ -65,7 +75,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         if let w = view.window { w.frame = UIScreen.main.bounds }
-        layoutFullBleed()
+        layoutFullBleed(); pushBtName()
     }
     // Status-bar area transparent: extend the web view above the safe
     // area so the page itself shows under the clock/battery, no band.
